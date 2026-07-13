@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+
+# Python environments and tooling
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage.xml
+.coverage
+
+# Blender backup and temporary files
+*.blend1
+*.blend2
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local runtime output
+runtime/

@@ -1,0 +1,576 @@
+{
+  "format_version": 1,
+  "robot": {
+    "id": "g1_29dof_mode_11",
+    "display_name": "Unitree G1 29-DOF",
+    "source": {
+      "type": "urdf",
+      "path": "urdf/unitree_g1/g1_29dof_mode_11.urdf"
+    },
+    "root_link": "pelvis"
+  },
+  "units": {
+    "angle": "radian",
+    "length": "meter",
+    "effort": "newton_meter",
+    "angular_velocity": "radian_per_second"
+  },
+  "replacement": {
+    "interface": "robot_description",
+    "note": "Replace this file with a description generated for the 38cm Labubu robot."
+  },
+  "joint_count": 29,
+  "joints": {
+    "left_hip_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "left_hip_pitch_link",
+      "part": "leg",
+      "side": "left",
+      "role": "hip_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.5307,
+        "upper": 2.8798,
+        "effort": 139.0,
+        "velocity": 20.0
+      }
+    },
+    "left_hip_roll_joint": {
+      "type": "revolute",
+      "blender_object": "left_hip_roll_link",
+      "part": "leg",
+      "side": "left",
+      "role": "hip_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.5236,
+        "upper": 2.9671,
+        "effort": 139.0,
+        "velocity": 20.0
+      }
+    },
+    "left_hip_yaw_joint": {
+      "type": "revolute",
+      "blender_object": "left_hip_yaw_link",
+      "part": "leg",
+      "side": "left",
+      "role": "hip_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.7576,
+        "upper": 2.7576,
+        "effort": 88.0,
+        "velocity": 32.0
+      }
+    },
+    "left_knee_joint": {
+      "type": "revolute",
+      "blender_object": "left_knee_link",
+      "part": "leg",
+      "side": "left",
+      "role": "knee",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.087267,
+        "upper": 2.8798,
+        "effort": 139.0,
+        "velocity": 20.0
+      }
+    },
+    "left_ankle_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "left_ankle_pitch_link",
+      "part": "leg",
+      "side": "left",
+      "role": "ankle_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.87267,
+        "upper": 0.5236,
+        "effort": 35.0,
+        "velocity": 30.0
+      }
+    },
+    "left_ankle_roll_joint": {
+      "type": "revolute",
+      "blender_object": "left_ankle_roll_link",
+      "part": "leg",
+      "side": "left",
+      "role": "ankle_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.2618,
+        "upper": 0.2618,
+        "effort": 35.0,
+        "velocity": 30.0
+      }
+    },
+    "right_hip_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "right_hip_pitch_link",
+      "part": "leg",
+      "side": "right",
+      "role": "hip_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.5307,
+        "upper": 2.8798,
+        "effort": 139.0,
+        "velocity": 20.0
+      }
+    },
+    "right_hip_roll_joint": {
+      "type": "revolute",
+      "blender_object": "right_hip_roll_link",
+      "part": "leg",
+      "side": "right",
+      "role": "hip_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.9671,
+        "upper": 0.5236,
+        "effort": 139.0,
+        "velocity": 20.0
+      }
+    },
+    "right_hip_yaw_joint": {
+      "type": "revolute",
+      "blender_object": "right_hip_yaw_link",
+      "part": "leg",
+      "side": "right",
+      "role": "hip_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.7576,
+        "upper": 2.7576,
+        "effort": 88.0,
+        "velocity": 32.0
+      }
+    },
+    "right_knee_joint": {
+      "type": "revolute",
+      "blender_object": "right_knee_link",
+      "part": "leg",
+      "side": "right",
+      "role": "knee",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.087267,
+        "upper": 2.8798,
+        "effort": 139.0,
+        "velocity": 20.0
+      }
+    },
+    "right_ankle_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "right_ankle_pitch_link",
+      "part": "leg",
+      "side": "right",
+      "role": "ankle_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.87267,
+        "upper": 0.5236,
+        "effort": 35.0,
+        "velocity": 30.0
+      }
+    },
+    "right_ankle_roll_joint": {
+      "type": "revolute",
+      "blender_object": "right_ankle_roll_link",
+      "part": "leg",
+      "side": "right",
+      "role": "ankle_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.2618,
+        "upper": 0.2618,
+        "effort": 35.0,
+        "velocity": 30.0
+      }
+    },
+    "waist_yaw_joint": {
+      "type": "revolute",
+      "blender_object": "waist_yaw_link",
+      "part": "waist",
+      "side": "center",
+      "role": "waist_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.618,
+        "upper": 2.618,
+        "effort": 88.0,
+        "velocity": 32.0
+      }
+    },
+    "waist_roll_joint": {
+      "type": "revolute",
+      "blender_object": "waist_roll_link",
+      "part": "waist",
+      "side": "center",
+      "role": "waist_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.52,
+        "upper": 0.52,
+        "effort": 35.0,
+        "velocity": 30.0
+      }
+    },
+    "waist_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "torso_link",
+      "part": "waist",
+      "side": "center",
+      "role": "waist_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -0.52,
+        "upper": 0.52,
+        "effort": 35.0,
+        "velocity": 30.0
+      }
+    },
+    "left_shoulder_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "left_shoulder_pitch_link",
+      "part": "arm",
+      "side": "left",
+      "role": "shoulder_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -3.0892,
+        "upper": 2.6704,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "left_shoulder_roll_joint": {
+      "type": "revolute",
+      "blender_object": "left_shoulder_roll_link",
+      "part": "arm",
+      "side": "left",
+      "role": "shoulder_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.5882,
+        "upper": 2.2515,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "left_shoulder_yaw_joint": {
+      "type": "revolute",
+      "blender_object": "left_shoulder_yaw_link",
+      "part": "arm",
+      "side": "left",
+      "role": "shoulder_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.618,
+        "upper": 2.618,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "left_elbow_joint": {
+      "type": "revolute",
+      "blender_object": "left_elbow_link",
+      "part": "arm",
+      "side": "left",
+      "role": "elbow",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.0472,
+        "upper": 2.0944,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "left_wrist_roll_joint": {
+      "type": "revolute",
+      "blender_object": "left_wrist_roll_link",
+      "part": "arm",
+      "side": "left",
+      "role": "wrist_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.972222054,
+        "upper": 1.972222054,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "left_wrist_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "left_wrist_pitch_link",
+      "part": "arm",
+      "side": "left",
+      "role": "wrist_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.614429558,
+        "upper": 1.614429558,
+        "effort": 5.0,
+        "velocity": 22.0
+      }
+    },
+    "left_wrist_yaw_joint": {
+      "type": "revolute",
+      "blender_object": "left_wrist_yaw_link",
+      "part": "arm",
+      "side": "left",
+      "role": "wrist_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.614429558,
+        "upper": 1.614429558,
+        "effort": 5.0,
+        "velocity": 22.0
+      }
+    },
+    "right_shoulder_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "right_shoulder_pitch_link",
+      "part": "arm",
+      "side": "right",
+      "role": "shoulder_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -3.0892,
+        "upper": 2.6704,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "right_shoulder_roll_joint": {
+      "type": "revolute",
+      "blender_object": "right_shoulder_roll_link",
+      "part": "arm",
+      "side": "right",
+      "role": "shoulder_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.2515,
+        "upper": 1.5882,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "right_shoulder_yaw_joint": {
+      "type": "revolute",
+      "blender_object": "right_shoulder_yaw_link",
+      "part": "arm",
+      "side": "right",
+      "role": "shoulder_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -2.618,
+        "upper": 2.618,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "right_elbow_joint": {
+      "type": "revolute",
+      "blender_object": "right_elbow_link",
+      "part": "arm",
+      "side": "right",
+      "role": "elbow",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.0472,
+        "upper": 2.0944,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "right_wrist_roll_joint": {
+      "type": "revolute",
+      "blender_object": "right_wrist_roll_link",
+      "part": "arm",
+      "side": "right",
+      "role": "wrist_roll",
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.972222054,
+        "upper": 1.972222054,
+        "effort": 25.0,
+        "velocity": 37.0
+      }
+    },
+    "right_wrist_pitch_joint": {
+      "type": "revolute",
+      "blender_object": "right_wrist_pitch_link",
+      "part": "arm",
+      "side": "right",
+      "role": "wrist_pitch",
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.614429558,
+        "upper": 1.614429558,
+        "effort": 5.0,
+        "velocity": 22.0
+      }
+    },
+    "right_wrist_yaw_joint": {
+      "type": "revolute",
+      "blender_object": "right_wrist_yaw_link",
+      "part": "arm",
+      "side": "right",
+      "role": "wrist_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "default": 0.0,
+      "limits": {
+        "lower": -1.614429558,
+        "upper": 1.614429558,
+        "effort": 5.0,
+        "velocity": 22.0
+      }
+    }
+  }
+}
