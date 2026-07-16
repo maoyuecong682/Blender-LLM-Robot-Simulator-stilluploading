@@ -21,4 +21,6 @@ coverage.xml
 Thumbs.db
 
 # Local runtime output
-runtime/
+runtime/*
+!runtime/audio_command.json
+demo/output/*.mp4

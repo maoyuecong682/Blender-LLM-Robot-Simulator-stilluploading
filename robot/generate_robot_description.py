@@ -47,12 +47,13 @@ def build_description(urdf_path: Path) -> dict:
             "blender_object": joint["child"],
             **semantics(joint["name"]),
             "axis": joint["axis"],
+            "origin": joint["origin"],
             "default": 0.0,
             "limits": joint["limits"],
         }
 
     return {
-        "format_version": 1,
+        "format_version": 2,
         "robot": {
             "id": parsed["name"],
             "display_name": "Unitree G1 29-DOF",
@@ -88,6 +89,11 @@ def validate(description: dict) -> None:
             raise ValueError(f"Default value is outside limits: {name}")
         if len(joint["axis"]) != 3 or not any(joint["axis"]):
             raise ValueError(f"Invalid axis: {name}")
+        origin = joint.get("origin")
+        if not isinstance(origin, dict):
+            raise ValueError(f"Missing origin: {name}")
+        if len(origin.get("xyz", [])) != 3 or len(origin.get("rpy", [])) != 3:
+            raise ValueError(f"Invalid origin: {name}")
 
 
 def main() -> None:

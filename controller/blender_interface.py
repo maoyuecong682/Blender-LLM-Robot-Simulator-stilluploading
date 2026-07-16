@@ -6,7 +6,7 @@ from typing import Mapping
 
 try:
     import bpy
-    from mathutils import Matrix, Vector
+    from mathutils import Euler, Matrix, Vector
 except ImportError as error:  # Give a useful error when launched with system Python.
     raise RuntimeError("blender_interface.py must run inside Blender Python") from error
 
@@ -21,12 +21,28 @@ class BlenderInterface:
     def __init__(self) -> None:
         self._rest_matrices: dict[str, Matrix] = {}
 
-    def _object_and_rest_matrix(self, object_name: str):
+    @staticmethod
+    def _rest_matrix(origin: Mapping[str, object]) -> Matrix:
+        try:
+            xyz = origin["xyz"]
+            rpy = origin["rpy"]
+            if len(xyz) != 3 or len(rpy) != 3:
+                raise ValueError
+            return (
+                Matrix.Translation(Vector(xyz))
+                @ Euler(rpy, "XYZ").to_matrix().to_4x4()
+            )
+        except (KeyError, TypeError, ValueError) as error:
+            raise BlenderJointError(f"Invalid joint origin: {origin!r}") from error
+
+    def _object_and_rest_matrix(self, object_name: str, origin: Mapping[str, object]):
         obj = bpy.data.objects.get(object_name)
         if obj is None:
             raise BlenderJointError(f"Blender object not found: {object_name}")
         if object_name not in self._rest_matrices:
-            self._rest_matrices[object_name] = obj.matrix_local.copy()
+            # The immutable URDF origin in Robot Description is authoritative.
+            # Never use the object's current pose as its zero position.
+            self._rest_matrices[object_name] = self._rest_matrix(origin)
         return obj, self._rest_matrices[object_name]
 
     @staticmethod
@@ -45,7 +61,7 @@ class BlenderInterface:
         for joint_name, value in values.items():
             spec = joints[joint_name]
             object_name = spec["blender_object"]
-            obj, rest_matrix = self._object_and_rest_matrix(object_name)
+            obj, rest_matrix = self._object_and_rest_matrix(object_name, spec["origin"])
             matrix = rest_matrix @ self._rotation(value, spec["axis"])
             prepared.append((obj, matrix, joint_name, value))
 
@@ -56,4 +72,3 @@ class BlenderInterface:
             obj["joint_target_name"] = joint_name
 
         bpy.context.view_layer.update()
-
