@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-import bpy
+import bpy  ##blender与python的接口
 from mathutils import Euler, Matrix, Vector
 
 
@@ -48,9 +48,25 @@ def main():
     if not URDF_PATH.exists():
         raise FileNotFoundError(f"Missing URDF: {URDF_PATH}")
     clear_scene()
-    robot = parse_urdf(URDF_PATH)
-    collection = bpy.data.collections.new("Unitree_G1")
+
+
+    robot = parse_urdf(URDF_PATH)#与generate_robot_description.py 用的是同一个 parse_urdf()
+    collection = bpy.data.collections.new("Unitree_G1")  ##创建一个名为 "Unitree_G1" 的新集合
     bpy.context.scene.collection.children.link(collection)
+    ##
+
+        #场景根集合 (Scene Collection)
+        #    └── Unitree_G1 (我们创建的)
+        #        ├── pelvis (Empty)
+        #        │     └── pelvis_visual_0 (mesh)
+        #        ├── left_hip_pitch_link (Empty)
+        #        │     └── left_hip_pitch_link_visual_0 (mesh)
+        #        ├── left_hip_roll_link (Empty)
+        #        │     └── ...
+        #        └── ... (50+ 个对象)  
+        #     └── labubu38cm
+        #     └── labubu10cm
+        #     └── labubu100cm 
 
     links = {}
     for link in robot["links"]:

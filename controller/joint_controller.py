@@ -96,11 +96,19 @@ class JointController:
         if not isinstance(values, Mapping) or not values:
             raise JointControlError("Joint command must be a non-empty mapping")
 
-        # Validate every target before mutating Blender, so a batch is atomic.
-        validated = {
+        validated = self.validate_values(values, clamp=clamp)
+        self.apply_validated_values(validated)
+
+    def validate_values(self, values: Mapping[str, float], *, clamp: bool = False) -> dict[str, float]:
+        """Validate a complete batch without changing Blender state."""
+        if not isinstance(values, Mapping) or not values:
+            raise JointControlError("Joint command must be a non-empty mapping")
+        return {
             name: self._validated_value(name, value, clamp)
             for name, value in values.items()
         }
+
+    def apply_validated_values(self, validated: Mapping[str, float]) -> None:
         joint_specs = {name: self.joints[name] for name in validated}
         self.interface.set_joint_values(validated, joint_specs)
         self._values.update(validated)
@@ -136,4 +144,3 @@ def create_blender_controller(
     except ImportError:  # Support importing as controller.joint_controller.
         from controller.blender_interface import BlenderInterface
     return JointController(BlenderInterface(), description_path)
-

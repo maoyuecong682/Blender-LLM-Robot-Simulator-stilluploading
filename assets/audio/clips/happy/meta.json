@@ -1,0 +1,9 @@
+{
+  "clip_name": "happy",
+  "type": "wav",
+  "source": "assets/audio/clips/happy/happy.wav",
+  "default_backend": "system",
+  "volume": 1.0,
+  "loop": false,
+  "description": "机器人开心反馈声音"
+}

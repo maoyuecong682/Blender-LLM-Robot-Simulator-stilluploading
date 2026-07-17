@@ -1,0 +1,9 @@
+{
+  "clip_name": "hello",
+  "type": "wav",
+  "source": "assets/audio/clips/hello/hello.wav",
+  "default_backend": "system",
+  "volume": 1.0,
+  "loop": false,
+  "description": "机器人打招呼声音"
+}

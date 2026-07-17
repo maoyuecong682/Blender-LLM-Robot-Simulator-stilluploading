@@ -1,0 +1,9 @@
+{
+  "clip_name": "normal_idle",
+  "type": "static",
+  "fps": 12,
+  "loop": true,
+  "left_source": "assets/eyes/clips/normal_idle/left.png",
+  "right_source": "assets/eyes/clips/normal_idle/right.png",
+  "description": "双眼普通待机状态"
+}

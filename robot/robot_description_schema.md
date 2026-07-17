@@ -21,7 +21,7 @@ Controller / UI / LLM / Behavior
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `format_version` | integer | 本接口结构版本，当前为 `1` |
+| `format_version` | integer | 本接口结构版本，当前为 `2` |
 | `robot` | object | 机器人身份、来源和根 link |
 | `units` | object | 所有数值采用的单位 |
 | `replacement` | object | 身体替换边界说明 |
@@ -38,6 +38,8 @@ Controller / UI / LLM / Behavior
 | `side` | string | `left`、`right` 或 `center` |
 | `role` | string | 与具体机器人名称解耦的关节功能，如 `shoulder_pitch` |
 | `axis` | number[3] | URDF 关节坐标系中的旋转轴 |
+| `origin.xyz` | number[3] | 相对父 link 的关节零位平移，单位 meter |
+| `origin.rpy` | number[3] | 相对父 link 的关节零位欧拉角，按 URDF fixed-axis roll、pitch、yaw 解释，单位 radian |
 | `default` | number | 默认关节位置，必须位于上下限内 |
 | `limits.lower` | number | 最小位置，单位 radian |
 | `limits.upper` | number | 最大位置，单位 radian |
@@ -57,6 +59,10 @@ Controller / UI / LLM / Behavior
     "side": "left",
     "role": "shoulder_pitch",
     "axis": [0.0, 1.0, 0.0],
+    "origin": {
+      "xyz": [0.0039563, 0.10022, 0.24778],
+      "rpy": [0.27931, 0.000054949, -0.00019159]
+    },
     "default": 0.0,
     "limits": {
       "lower": -3.0892,
