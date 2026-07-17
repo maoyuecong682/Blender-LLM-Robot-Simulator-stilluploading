@@ -162,7 +162,13 @@ def main() -> None:
     validate(description)
     rendered = json.dumps(description, ensure_ascii=False, indent=2) + "\n"
     if args.check:
-        if not args.output.exists() or args.output.read_text(encoding="utf-8") != rendered:
+        if not args.output.exists():
+            raise SystemExit(f"Missing: {args.output}")
+        existing = json.loads(args.output.read_text(encoding="utf-8"))
+        # generated_at is a timestamp — ignore it for the comparison
+        description["_build"]["generated_at"] = ""
+        existing.get("_build", {})["generated_at"] = ""
+        if existing != description:
             raise SystemExit(f"Out of date: {args.output}")
         print(f"Valid and current: {args.output} ({description['joint_count']} joints)")
         return
