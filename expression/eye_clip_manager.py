@@ -4,13 +4,15 @@ import json
 from pathlib import Path
 from typing import Mapping, Protocol
 
+from robot.project_config import project_path
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_EYE_ROOT = PROJECT_ROOT / "assets/eyes/clips"
+DEFAULT_EYE_ROOT = project_path("eye_clips")
 SUPPORTED_EYE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".mov"}
 
 class EyeClipManagerError(ValueError): pass
 class EyeBackend(Protocol):
-    def display(self, left: Path, right: Path, *, loop: bool) -> None: ...
+    def display(self, left: Path, right: Path, *, loop: bool, fps: float) -> None: ...
     def stop(self) -> None: ...
     def clear(self) -> None: ...
 
@@ -25,7 +27,7 @@ class EyeClipManager:
         path = self.clips().get(clip)
         if path is None: raise EyeClipManagerError(f"Unknown eye clip: {clip}")
         return path
-    def _metadata_pair(self, clip: object) -> tuple[Path, Path, bool] | None:
+    def _metadata_pair(self, clip: object) -> tuple[Path, Path, bool, float] | None:
         if not isinstance(clip, str) or not clip or Path(clip).name != clip:
             return None
         meta_path = self.clip_root / clip / "meta.json"
@@ -53,7 +55,10 @@ class EyeClipManager:
         loop = meta.get("loop", True)
         if not isinstance(loop, bool):
             raise EyeClipManagerError("Eye clip metadata loop must be boolean")
-        return sources[0], sources[1], loop
+        fps = meta.get("fps", 12.0)
+        if isinstance(fps, bool) or not isinstance(fps, (int, float)) or fps <= 0:
+            raise EyeClipManagerError("Eye clip metadata fps must be positive")
+        return sources[0], sources[1], loop, float(fps)
     def validate(self, command: object) -> dict:
         if not isinstance(command, Mapping): raise EyeClipManagerError("eyes must be an object")
         action = command.get("action", "play")
@@ -70,11 +75,11 @@ class EyeClipManager:
             loop = command.get("loop", metadata[2] if metadata else True)
             if not isinstance(loop, bool): raise EyeClipManagerError("eyes.loop must be boolean")
             if metadata:
-                result.update(left=metadata[0], right=metadata[1], loop=loop)
+                result.update(left=metadata[0], right=metadata[1], loop=loop, fps=metadata[3])
             else:
-                result.update(left=self._path(left_id), right=self._path(right_id), loop=loop)
+                result.update(left=self._path(left_id), right=self._path(right_id), loop=loop, fps=12.0)
         return result
     def execute_validated(self, command: Mapping[str, object]) -> None:
-        if command["action"] == "play": self.backend.display(command["left"], command["right"], loop=command["loop"])
+        if command["action"] == "play": self.backend.display(command["left"], command["right"], loop=command["loop"], fps=command["fps"])
         else: getattr(self.backend, command["action"])()
     def apply_command(self, command: object) -> None: self.execute_validated(self.validate(command))

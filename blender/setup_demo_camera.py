@@ -1,4 +1,4 @@
-"""Create and aim a presentation camera for the Unitree G1 demo scene."""
+"""Create and aim a presentation camera for the active robot scene."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import bpy
 from mathutils import Vector
 
 
-CAMERA_NAME = "G1_Demo_Camera"
+CAMERA_NAME = "RobotDemoCamera"
 
 
 def robot_bounds():

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot name="non_humanoid_platform">
+  <link name="chassis"/>
+  <link name="turret"/>
+  <link name="sensor_carriage"/>
+  <joint name="azimuth" type="revolute">
+    <parent link="chassis"/>
+    <child link="turret"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2" upper="2" effort="4" velocity="3"/>
+  </joint>
+  <joint name="sensor_lift" type="prismatic">
+    <parent link="turret"/>
+    <child link="sensor_carriage"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0.4" effort="3" velocity="0.5"/>
+  </joint>
+</robot>

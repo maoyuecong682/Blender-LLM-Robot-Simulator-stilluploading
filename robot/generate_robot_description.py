@@ -5,15 +5,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
-from urdf_parser import parse_urdf
-from build_metadata import build_metadata
+try:
+    from robot.urdf_parser import parse_urdf
+    from robot.build_metadata import build_metadata
+    from robot.project_config import load_robot_config, project_path
+    from robot.joint_classifier import is_controllable_joint
+except ModuleNotFoundError:  # Direct execution: python3 robot/generate_robot_description.py
+    from urdf_parser import parse_urdf
+    from build_metadata import build_metadata
+    from project_config import load_robot_config, project_path
+    from joint_classifier import is_controllable_joint
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-DEFAULT_URDF = PROJECT_ROOT / "urdf/unitree_g1/g1_29dof_mode_11.urdf"
-DEFAULT_OUTPUT = PROJECT_ROOT / "robot/robot_description.json"
+DEFAULT_URDF = project_path("urdf")
+DEFAULT_OUTPUT = project_path("description")
 
 
 def semantics(joint_name: str) -> dict[str, str]:
@@ -62,10 +71,17 @@ def build_description(
         computed from *urdf_path* inside this function.
     """
     parsed = parse_urdf(urdf_path)
-    movable = [joint for joint in parsed["joints"] if joint["type"] != "fixed"]
+    movable = [joint for joint in parsed["joints"] if is_controllable_joint(joint)]
     joints = {}
     for joint in movable:
-        if not joint["limits"] or not {"lower", "upper"} <= joint["limits"].keys():
+        limits = dict(joint["limits"] or {})
+        position_limited = joint["type"] != "continuous"
+        if joint["type"] == "continuous":
+            # Continuous joints accept any finite target. This finite display
+            # range exists only for UI sliders and deterministic tests.
+            limits.setdefault("lower", -math.pi)
+            limits.setdefault("upper", math.pi)
+        if not {"lower", "upper"} <= limits.keys():
             raise ValueError(
                 f"Movable joint has no finite position limits: {joint['name']}"
             )
@@ -77,7 +93,8 @@ def build_description(
             "axis": joint["axis"],
             "origin": joint["origin"],
             "default": 0.0,
-            "limits": joint["limits"],
+            "position_limited": position_limited,
+            "limits": limits,
         }
 
     if build_meta is None:
@@ -135,8 +152,12 @@ def validate(description: dict) -> None:
             raise ValueError(f"Missing limits: {name}")
         lower = limits["lower"]
         upper = limits["upper"]
+        if lower > upper:
+            raise ValueError(f"Invalid limits: {name}")
         if lower > joint["default"] or joint["default"] > upper:
             raise ValueError(f"Default value is outside limits: {name}")
+        if not isinstance(joint.get("position_limited"), bool):
+            raise ValueError(f"Missing position_limited flag: {name}")
 
         axis = joint.get("axis")
         if not isinstance(axis, list) or len(axis) != 3 or not any(axis):
@@ -154,12 +175,17 @@ def main() -> None:
     parser.add_argument("urdf", nargs="?", type=Path, default=DEFAULT_URDF)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--display-name", type=str, default=None,
-                        help="Human-readable robot name (default: URDF <robot name>)")
+                        help="Human-readable robot name")
     parser.add_argument("--check", action="store_true",
                         help="Check output is current without writing")
     args = parser.parse_args()
 
-    description = build_description(args.urdf.resolve(), display_name=args.display_name)
+    urdf_path = args.urdf.resolve()
+    display_name = args.display_name
+    if display_name is None and urdf_path == DEFAULT_URDF.resolve():
+        configured_name = load_robot_config().get("display_name")
+        display_name = configured_name if isinstance(configured_name, str) else None
+    description = build_description(urdf_path, display_name=display_name)
     validate(description)
     rendered = json.dumps(description, ensure_ascii=False, indent=2) + "\n"
     if args.check:

@@ -1,9 +1,0 @@
-{
-  "clip_name": "error",
-  "type": "wav",
-  "source": "assets/audio/clips/error/error.wav",
-  "default_backend": "system",
-  "volume": 1.0,
-  "loop": false,
-  "description": "错误或失败提示音"
-}

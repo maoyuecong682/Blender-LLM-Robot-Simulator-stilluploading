@@ -1,69 +1,157 @@
-"""Small, dependency-free URDF parser shared by project build tools."""
+"""Small, dependency-free URDF parser with structural validation."""
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
+SCALAR_JOINT_TYPES = {"revolute", "continuous", "prismatic"}
+KNOWN_JOINT_TYPES = SCALAR_JOINT_TYPES | {"fixed", "planar", "floating"}
+
+
 def vector(element: ET.Element | None, attribute: str, default: str) -> list[float]:
-    value = default if element is None else element.get(attribute, default)
-    return [float(part) for part in value.split()]
+    raw = default if element is None else element.get(attribute, default)
+    try:
+        values = [float(part) for part in raw.split()]
+    except (AttributeError, ValueError) as error:
+        raise ValueError(f"Invalid {attribute} vector: {raw!r}") from error
+    if len(values) != 3 or not all(math.isfinite(value) for value in values):
+        raise ValueError(f"{attribute} must contain three finite numbers: {raw!r}")
+    return values
 
 
 def origin(element: ET.Element | None) -> dict[str, list[float]]:
-    return {
-        "xyz": vector(element, "xyz", "0 0 0"),
-        "rpy": vector(element, "rpy", "0 0 0"),
-    }
+    return {"xyz": vector(element, "xyz", "0 0 0"), "rpy": vector(element, "rpy", "0 0 0")}
 
 
-##urdf解析入口
+def _required_name(element: ET.Element, kind: str) -> str:
+    name = element.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError(f"URDF {kind} is missing a non-empty name")
+    return name
+
+
+def _unique(elements: list[ET.Element], kind: str) -> list[tuple[str, ET.Element]]:
+    result, seen = [], set()
+    for element in elements:
+        name = _required_name(element, kind)
+        if name in seen:
+            raise ValueError(f"Duplicate URDF {kind} name: {name}")
+        seen.add(name)
+        result.append((name, element))
+    return result
+
+
+def _link_reference(joint: ET.Element, field: str, joint_name: str) -> str:
+    element = joint.find(field)
+    value = None if element is None else element.get("link")
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"Joint {joint_name} is missing {field} link")
+    return value
+
+
+def _validate_tree(link_names: set[str], joints: list[dict]) -> list[str]:
+    children = [joint["child"] for joint in joints]
+    if len(children) != len(set(children)):
+        raise ValueError("A URDF link cannot be the child of multiple joints")
+    roots = sorted(link_names - set(children))
+    if len(roots) != 1:
+        raise ValueError(f"URDF must contain exactly one root link; found {roots}")
+    adjacency = {name: [] for name in link_names}
+    for joint in joints:
+        adjacency[joint["parent"]].append(joint["child"])
+    visited, active = set(), set()
+
+    def visit(name: str) -> None:
+        if name in active:
+            raise ValueError(f"URDF joint hierarchy contains a cycle at {name}")
+        if name in visited:
+            return
+        active.add(name)
+        for child in adjacency[name]:
+            visit(child)
+        active.remove(name)
+        visited.add(name)
+
+    visit(roots[0])
+    if visited != link_names:
+        raise ValueError(f"URDF contains disconnected links: {sorted(link_names - visited)}")
+    return roots
+
+
 def parse_urdf(urdf_path: Path) -> dict:
-    """Return the links and joints needed by Blender and description generation."""
-    robot = ET.parse(urdf_path).getroot()
+    """Return validated links and joints needed by build and control tools."""
+    urdf_path = Path(urdf_path).resolve()
+    root = ET.parse(urdf_path).getroot()
+    if root.tag != "robot":
+        raise ValueError(f"URDF root element must be <robot>, got <{root.tag}>")
+    robot_name = _required_name(root, "robot")
+    link_elements = _unique(root.findall("link"), "link")
+    if not link_elements:
+        raise ValueError("URDF must contain at least one link")
+    link_names = {name for name, _ in link_elements}
+
     links = []
-    for link_xml in robot.findall("link"):
+    for name, link_xml in link_elements:
         visuals = []
         for visual_xml in link_xml.findall("visual"):
             mesh_xml = visual_xml.find("geometry/mesh")
-            if mesh_xml is None or not mesh_xml.get("filename"):
+            if mesh_xml is None:
                 continue
-            visuals.append(
-                {
-                    "mesh": mesh_xml.get("filename"),
-                    "scale": vector(mesh_xml, "scale", "1 1 1"),
-                    "origin": origin(visual_xml.find("origin")),
-                }
-            )
-        links.append({"name": link_xml.get("name"), "visuals": visuals})
+            filename = mesh_xml.get("filename")
+            if not filename:
+                raise ValueError(f"Link {name} visual mesh is missing filename")
+            if filename.startswith("package://"):
+                raise ValueError(f"package:// mesh paths are not supported: {filename}")
+            mesh_path = (urdf_path.parent / filename).resolve()
+            if not mesh_path.is_file():
+                raise ValueError(f"Mesh file does not exist: {filename}")
+            visuals.append({
+                "mesh": filename,
+                "scale": vector(mesh_xml, "scale", "1 1 1"),
+                "origin": origin(visual_xml.find("origin")),
+            })
+        links.append({"name": name, "visuals": visuals})
 
     joints = []
-    for joint_xml in robot.findall("joint"):
+    for name, joint_xml in _unique(root.findall("joint"), "joint"):
+        joint_type = joint_xml.get("type")
+        if joint_type not in KNOWN_JOINT_TYPES:
+            raise ValueError(f"Unsupported URDF joint type: {joint_type!r}")
+        parent = _link_reference(joint_xml, "parent", name)
+        child = _link_reference(joint_xml, "child", name)
+        if parent not in link_names or child not in link_names:
+            raise ValueError(f"Joint {name} references unknown links: parent={parent}, child={child}")
+        if parent == child:
+            raise ValueError(f"Joint {name} cannot connect a link to itself")
+        axis = vector(joint_xml.find("axis"), "xyz", "1 0 0")
+        if joint_type in SCALAR_JOINT_TYPES and not any(axis):
+            raise ValueError(f"Joint {name} axis cannot be zero")
         limit_xml = joint_xml.find("limit")
         limits = None
         if limit_xml is not None:
-            limits = {
-                key: float(limit_xml.get(key))
-                for key in ("lower", "upper", "effort", "velocity")
-                if limit_xml.get(key) is not None
-            }
-        joints.append(
-            {
-                "name": joint_xml.get("name"),
-                "type": joint_xml.get("type"),
-                "parent": joint_xml.find("parent").get("link"),
-                "child": joint_xml.find("child").get("link"),
-                "origin": origin(joint_xml.find("origin")),
-                "axis": vector(joint_xml.find("axis"), "xyz", "1 0 0"),
-                "limits": limits,
-            }
-        )
+            limits = {}
+            for key in ("lower", "upper", "effort", "velocity"):
+                value = limit_xml.get(key)
+                if value is not None:
+                    try:
+                        number = float(value)
+                    except ValueError as error:
+                        raise ValueError(f"Joint {name} has invalid {key} limit: {value!r}") from error
+                    if not math.isfinite(number):
+                        raise ValueError(f"Joint {name} {key} limit must be finite")
+                    limits[key] = number
+        if joint_type in {"revolute", "prismatic"}:
+            if not limits or not {"lower", "upper"} <= limits.keys():
+                raise ValueError(f"Joint {name} requires lower and upper limits")
+            if limits["lower"] > limits["upper"]:
+                raise ValueError(f"Joint {name} lower limit exceeds upper limit")
+        joints.append({
+            "name": name, "type": joint_type, "parent": parent, "child": child,
+            "origin": origin(joint_xml.find("origin")), "axis": axis, "limits": limits,
+        })
 
-    child_links = {joint["child"] for joint in joints}
-    return {
-        "name": robot.get("name"),
-        "root_links": [link["name"] for link in links if link["name"] not in child_links],
-        "links": links,
-        "joints": joints,
-    }
+    roots = _validate_tree(link_names, joints)
+    return {"name": robot_name, "root_links": roots, "links": links, "joints": joints}

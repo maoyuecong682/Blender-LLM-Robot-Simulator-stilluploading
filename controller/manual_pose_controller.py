@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Mapping
+import uuid
 
 from controller.joint_controller import (
     DEFAULT_DESCRIPTION_PATH,
@@ -34,6 +36,12 @@ class ManualPoseController:
     Robot Description remains immutable. Pose values are absolute joint targets
     relative to each joint's Description-backed URDF zero position.
     """
+
+    @staticmethod
+    def _validated_name(name: object) -> str:
+        if not isinstance(name, str) or not name.strip():
+            raise PoseFormatError("Pose name must be a non-empty string")
+        return name
 
     def __init__(self, joint_controller: JointController) -> None:
         self.joint_controller = joint_controller
@@ -114,6 +122,7 @@ class ManualPoseController:
 
     def new_pose(self, name: str = "Untitled") -> None:
         """Start a clean session at the Description defaults."""
+        name = self._validated_name(name)
         defaults = {
             joint_name: float(spec["default"])
             for joint_name, spec in self.joint_controller.joints.items()
@@ -158,8 +167,14 @@ class ManualPoseController:
     def save(self, path: Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
+        self._validated_name(self.name)
         rendered = json.dumps(self.to_document(), ensure_ascii=False, indent=2) + "\n"
-        path.write_text(rendered, encoding="utf-8")
+        temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+        try:
+            temporary.write_text(rendered, encoding="utf-8")
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
         self.source_path = path.resolve()
         self._saved_values = self._values.copy()
         self._dirty = False
@@ -198,8 +213,7 @@ class ManualPoseController:
                 f"Pose robot_id {document.get('robot_id')!r} does not match "
                 f"{self.robot_id!r}"
             )
-        if not isinstance(document.get("name"), str) or not document["name"]:
-            raise PoseFormatError("Pose must contain a non-empty name")
+        self._validated_name(document.get("name"))
         units = document.get("units")
         if not isinstance(units, dict) or units.get("angle") != "radian":
             raise PoseFormatError("Pose angle unit must be radian")

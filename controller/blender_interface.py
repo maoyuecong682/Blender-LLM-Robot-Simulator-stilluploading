@@ -46,11 +46,20 @@ class BlenderInterface:
         return obj, self._rest_matrices[object_name]
 
     @staticmethod
-    def _rotation(value: float, axis) -> Matrix:
+    def _axis(axis) -> Vector:
         vector = Vector(axis)
         if vector.length == 0:
             raise BlenderJointError(f"Joint axis cannot be zero: {list(axis)}")
-        return Matrix.Rotation(value, 4, vector.normalized())
+        return vector.normalized()
+
+    @classmethod
+    def _motion(cls, joint_type: str, value: float, axis) -> Matrix:
+        vector = cls._axis(axis)
+        if joint_type == "prismatic":
+            return Matrix.Translation(vector * value)
+        if joint_type in {"revolute", "continuous"}:
+            return Matrix.Rotation(value, 4, vector)
+        raise BlenderJointError(f"Unsupported scalar joint type: {joint_type}")
 
     def set_joint_values(
         self,
@@ -62,7 +71,7 @@ class BlenderInterface:
             spec = joints[joint_name]
             object_name = spec["blender_object"]
             obj, rest_matrix = self._object_and_rest_matrix(object_name, spec["origin"])
-            matrix = rest_matrix @ self._rotation(value, spec["axis"])
+            matrix = rest_matrix @ self._motion(spec["type"], value, spec["axis"])
             prepared.append((obj, matrix, joint_name, value))
 
         # Object lookup and matrix construction finish before scene mutation.

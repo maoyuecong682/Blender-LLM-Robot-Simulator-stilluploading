@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot name="minimal_revolute">
+  <link name="base"/>
+  <link name="rotor"/>
+  <joint name="hinge" type="revolute">
+    <parent link="base"/>
+    <child link="rotor"/>
+    <origin xyz="0.1 0.2 0.3" rpy="0.1 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.2" upper="1.4" effort="5" velocity="2"/>
+  </joint>
+</robot>

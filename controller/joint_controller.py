@@ -7,9 +7,11 @@ import math
 from pathlib import Path
 from typing import Mapping, Protocol
 
+from robot.project_config import project_path
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DESCRIPTION_PATH = PROJECT_ROOT / "robot/robot_description.json"
+DEFAULT_DESCRIPTION_PATH = project_path("description")
 
 
 class JointControlError(ValueError):
@@ -75,6 +77,8 @@ class JointController:
             raise JointControlError(f"Joint value must be finite: {joint_name}={value!r}")
 
         limits = self.joints[joint_name]["limits"]
+        if not self.joints[joint_name].get("position_limited", True):
+            return value
         lower = float(limits["lower"])
         upper = float(limits["upper"])
         if clamp:
@@ -115,7 +119,7 @@ class JointController:
         self._values.update(validated)
 
     def apply_command(self, command: Mapping[str, object], *, clamp: bool = False) -> None:
-        """Apply the Day 4 JSON shape: {"joints": {"joint_name": radians}}."""
+        """Apply the canonical Behavior joint shape."""
         if not isinstance(command, Mapping) or not isinstance(command.get("joints"), Mapping):
             raise JointControlError("Command must contain a joints object")
         self.set_joint_values(command["joints"], clamp=clamp)

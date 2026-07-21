@@ -2,7 +2,7 @@
 
 This module uses only the standard library so it can be imported by system Python
 (generate_robot_description.py, build_robot_assets.py) and by Blender Python
-(import_unitree_g1.py) alike.
+(import_robot_urdf.py) alike.
 """
 
 from __future__ import annotations

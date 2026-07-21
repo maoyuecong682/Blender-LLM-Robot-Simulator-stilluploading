@@ -1,0 +1,1 @@
+"""Behavior command receiver tests."""

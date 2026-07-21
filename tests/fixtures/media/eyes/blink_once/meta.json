@@ -1,0 +1,9 @@
+{
+  "clip_name": "blink_once",
+  "type": "sequence",
+  "fps": 12,
+  "loop": false,
+  "left_source": "tests/fixtures/media/eyes/blink_once/left",
+  "right_source": "tests/fixtures/media/eyes/blink_once/right",
+  "description": "左右眼带轻微时间差的一次眨眼"
+}

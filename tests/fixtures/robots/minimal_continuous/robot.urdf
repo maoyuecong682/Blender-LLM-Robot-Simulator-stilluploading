@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<robot name="minimal_continuous">
+  <link name="base"/>
+  <link name="wheel"/>
+  <joint name="spin" type="continuous">
+    <parent link="base"/>
+    <child link="wheel"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="2" velocity="8"/>
+  </joint>
+</robot>

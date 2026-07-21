@@ -4,12 +4,12 @@
     "urdf_path": "urdf/unitree_g1/g1_29dof_mode_11.urdf",
     "urdf_sha256": "05c15b116ba7abeea0ebe2cf307a81de383c3881f1986b303bb79bec126207de",
     "generator_version": 1,
-    "generated_at": "2026-07-17T04:05:41.436002+00:00"
+    "generated_at": "2026-07-21T05:51:18.852431+00:00"
   },
   "format_version": 2,
   "robot": {
     "id": "g1_29dof_mode_11",
-    "display_name": "g1_29dof_mode_11",
+    "display_name": "Unitree G1 (example model)",
     "source": {
       "type": "urdf",
       "path": "urdf/unitree_g1/g1_29dof_mode_11.urdf"
@@ -49,6 +49,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.5307,
         "upper": 2.8798,
@@ -81,6 +82,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.5236,
         "upper": 2.9671,
@@ -113,6 +115,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.7576,
         "upper": 2.7576,
@@ -145,6 +148,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.087267,
         "upper": 2.8798,
@@ -177,6 +181,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.87267,
         "upper": 0.5236,
@@ -209,6 +214,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.2618,
         "upper": 0.2618,
@@ -241,6 +247,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.5307,
         "upper": 2.8798,
@@ -273,6 +280,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.9671,
         "upper": 0.5236,
@@ -305,6 +313,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.7576,
         "upper": 2.7576,
@@ -337,6 +346,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.087267,
         "upper": 2.8798,
@@ -369,6 +379,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.87267,
         "upper": 0.5236,
@@ -401,6 +412,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.2618,
         "upper": 0.2618,
@@ -433,6 +445,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.618,
         "upper": 2.618,
@@ -465,6 +478,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.52,
         "upper": 0.52,
@@ -497,6 +511,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -0.52,
         "upper": 0.52,
@@ -529,6 +544,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -3.0892,
         "upper": 2.6704,
@@ -561,6 +577,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.5882,
         "upper": 2.2515,
@@ -593,6 +610,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.618,
         "upper": 2.618,
@@ -625,6 +643,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.0472,
         "upper": 2.0944,
@@ -657,6 +676,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.972222054,
         "upper": 1.972222054,
@@ -689,6 +709,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.614429558,
         "upper": 1.614429558,
@@ -721,6 +742,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.614429558,
         "upper": 1.614429558,
@@ -753,6 +775,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -3.0892,
         "upper": 2.6704,
@@ -785,6 +808,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.2515,
         "upper": 1.5882,
@@ -817,6 +841,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -2.618,
         "upper": 2.618,
@@ -849,6 +874,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.0472,
         "upper": 2.0944,
@@ -881,6 +907,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.972222054,
         "upper": 1.972222054,
@@ -913,6 +940,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.614429558,
         "upper": 1.614429558,
@@ -945,6 +973,7 @@
         ]
       },
       "default": 0.0,
+      "position_limited": true,
       "limits": {
         "lower": -1.614429558,
         "upper": 1.614429558,

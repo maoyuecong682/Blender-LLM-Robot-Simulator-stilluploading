@@ -1,0 +1,15 @@
+{
+  "urdf": "urdf/unitree_g1/g1_29dof_mode_11.urdf",
+  "description": "robot/robot_description.json",
+  "scene": "blender/robot_scene.blend",
+  "display_name": "Unitree G1 (example model)",
+  "audio_clips": "tests/fixtures/media/audio",
+  "eye_clips": "tests/fixtures/media/eyes",
+  "eye_display": {
+    "parent": "head_link",
+    "screens": {
+      "left": {"object": "RobotEyeScreen.L", "location": [0.09, 0.04, 0.43], "size": [0.07, 0.04]},
+      "right": {"object": "RobotEyeScreen.R", "location": [0.09, -0.04, 0.43], "size": [0.07, 0.04]}
+    }
+  }
+}
