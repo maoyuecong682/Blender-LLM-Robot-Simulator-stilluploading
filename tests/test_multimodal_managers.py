@@ -10,6 +10,7 @@ from audio.audio_manager import AudioManager, AudioManagerError
 from behavior.behavior_executor import BehaviorExecutor, BehaviorError
 from controller.joint_controller import JointController
 from expression.eye_clip_manager import EyeClipManager, EyeClipManagerError
+from controller.manual_pose_controller import ManualPoseController
 
 class RecordingAudio:
     def __init__(self): self.calls = []
@@ -62,5 +63,18 @@ class MultimodalManagersTest(unittest.TestCase):
         self.assertEqual(joint_backend.calls[-1], {"left_elbow_joint":1.0})
     def test_behavior_rejects_unknown_sections(self):
         with self.assertRaises(BehaviorError): BehaviorExecutor().validate({"speech":{}})
+
+    def test_manual_pose_session_can_be_the_behavior_joint_manager(self):
+        joint_backend = RecordingJoints(); pose = ManualPoseController(JointController(joint_backend))
+        BehaviorExecutor(joint_controller=pose).apply_command({"joints":{"left_elbow_joint":1.0}})
+        self.assertEqual(pose.get_joint_value("left_elbow_joint"), 1.0)
+        self.assertTrue(pose.dirty)
+
+    def test_repository_asset_ids_are_resolved_by_behavior_managers(self):
+        audio = AudioManager(self.audio_backend)
+        eyes = EyeClipManager(self.eye_backend)
+        self.assertEqual(audio.validate({"clip":"hello"})["path"].name, "hello.wav")
+        prepared = eyes.validate({"clip":"normal_idle"})
+        self.assertEqual((prepared["left"].name, prepared["right"].name), ("left.png", "right.png"))
 
 if __name__ == "__main__": unittest.main()

@@ -62,7 +62,7 @@ assert hasattr(bpy.ops.robot_control, "play_eye_clip")
 result = bpy.ops.robot_control.play_eye_clip(clip_name="normal_idle")
 assert result == {"FINISHED"}
 assert state.last_eye_clip == "normal_idle"
-command = (PROJECT_ROOT / "runtime/eye_command.json").read_text(encoding="utf-8")
-assert '"clip_name": "normal_idle"' in command
+command = (PROJECT_ROOT / "runtime/behavior_command.json").read_text(encoding="utf-8")
+assert '"eyes"' in command and '"clip": "normal_idle"' in command
 
 print("PASS: Eye Clip Manager v0.1 objects, static, sequence, reuse, and UI")

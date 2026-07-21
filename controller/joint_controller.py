@@ -48,6 +48,7 @@ class JointController:
             for name, joint in self.joints.items()
         }
 
+##加载机器人描述文件
     def _load_description(self) -> dict:
         try:
             description = json.loads(self.description_path.read_text(encoding="utf-8"))
@@ -63,7 +64,7 @@ class JointController:
         if not isinstance(description.get("joints"), dict):
             raise JointControlError("Robot description must contain a joints object")
         return description
-
+##验证关节值是否在限制范围内，并且返回一个新的字典
     def _validated_value(self, joint_name: str, value: float, clamp: bool) -> float:
         if joint_name not in self.joints:
             raise UnknownJointError(f"Unknown controllable joint: {joint_name}")

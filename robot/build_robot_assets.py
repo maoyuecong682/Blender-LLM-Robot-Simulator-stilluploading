@@ -4,6 +4,7 @@
 Generates ``robot_description.json`` and ``initial_import.blend`` from a
 single URDF, embeds matching build metadata in both, and runs cross-validation
 inside Blender to guarantee the two files are consistent.
+真正的json和blend生成文件，且附带有一致性检验。
 
 Usage::
 
@@ -46,6 +47,8 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+
+##统一入口
     urdf_path = args.urdf.resolve()
     json_path = args.output_json.resolve()
     blend_path = args.output_blend.resolve()
@@ -60,12 +63,14 @@ def main() -> None:
 
     # -- 2. generate robot_description.json -----------------------------------
     print("[1/3] Generating robot description …")
-    meta = build_metadata(robot_name, urdf_path, PROJECT_ROOT)
+    meta = build_metadata(robot_name, urdf_path, PROJECT_ROOT) ##根据urdf生成meta
+    ##生成并且校验robot_description.json数据
     description = build_description(
         urdf_path, display_name=args.display_name, build_meta=meta,
     )
     validate(description)
 
+    ##description写入json文件
     rendered = json.dumps(description, ensure_ascii=False, indent=2) + "\n"
     json_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(rendered, encoding="utf-8")
@@ -74,7 +79,7 @@ def main() -> None:
 
     # -- 3. generate .blend + cross-validate ----------------------------------
     print("[2/3] Importing into Blender + cross-validating …")
-    import_script = PROJECT_ROOT / "blender" / "import_unitree_g1.py"
+    import_script = PROJECT_ROOT / "blender" / "import_unitree_g1.py"##启动blender,执行blender的导入脚本
     result = subprocess.run(
         [
             "blender", "--background",
@@ -95,7 +100,7 @@ def main() -> None:
         if any(kw in line for kw in ("Saved", "Cross-validation", "FAILED", "Error")):
             print(f"      {line.strip()}")
     if result.returncode != 0:
-        # Print last few stderr lines on failure
+        # Print last few stderr lines on failure，blender导入时失败
         for line in result.stderr.strip().splitlines()[-8:]:
             print(f"      [blender] {line.strip()}")
         print(f"\nBlender exited with code {result.returncode}")

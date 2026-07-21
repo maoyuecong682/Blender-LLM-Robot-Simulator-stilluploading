@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Mapping, Protocol
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_AUDIO_ROOT = PROJECT_ROOT / "audio/clips"
+DEFAULT_AUDIO_ROOT = PROJECT_ROOT / "assets/audio/clips"
 SUPPORTED_AUDIO_EXTENSIONS = {".wav", ".mp3", ".ogg", ".flac", ".m4a"}
 
 class AudioManagerError(ValueError): pass
@@ -23,7 +23,14 @@ class AudioManager:
 
     def clips(self) -> dict[str, Path]:
         if not self.audio_root.exists(): return {}
-        return {p.relative_to(self.audio_root).with_suffix("").as_posix(): p for p in sorted(self.audio_root.rglob("*")) if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS}
+        paths = [p for p in sorted(self.audio_root.rglob("*")) if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS]
+        result = {p.relative_to(self.audio_root).with_suffix("").as_posix(): p for p in paths}
+        for path in paths:
+            # Asset packs conventionally use clips/<id>/<id>.wav.  Accept the
+            # public clip id while retaining support for flat and nested roots.
+            if path.parent.name == path.stem:
+                result.setdefault(path.stem, path)
+        return result
 
     def _clip_path(self, clip: object) -> Path:
         if not isinstance(clip, str) or not clip.strip(): raise AudioManagerError("audio.clip must be a non-empty clip id")

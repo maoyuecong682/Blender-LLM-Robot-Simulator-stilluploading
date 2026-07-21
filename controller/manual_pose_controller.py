@@ -69,6 +69,22 @@ class ManualPoseController:
     def values(self) -> dict[str, float]:
         return self._values.copy()
 
+    @property
+    def checkpoint_values(self) -> dict[str, float]:
+        """Return the last saved/loaded pose targets for behavior dispatch."""
+        return self._saved_values.copy()
+
+    def validate_values(self, values: Mapping[str, float], *, clamp: bool = False) -> dict[str, float]:
+        """Expose the BehaviorExecutor joint-manager validation contract."""
+        return self.joint_controller.validate_values(values, clamp=clamp)
+
+    def apply_validated_values(self, values: Mapping[str, float]) -> None:
+        """Apply a validated Behavior and keep the editable pose in sync."""
+        self.joint_controller.apply_validated_values(values)
+        for name in values:
+            self._values[name] = self.joint_controller.get_joint_value(name)
+        self._dirty = self._values != self._saved_values
+
     def get_joint_value(self, joint_name: str) -> float:
         # Let JointController provide the standard unknown-joint error.
         if joint_name not in self._values:

@@ -1,8 +1,9 @@
-"""Register the Day 5 Robot Control panel in the current Blender session."""
+"""Register the Robot Control panel in the current Blender session."""
 
 from __future__ import annotations
 
 from pathlib import Path
+import importlib
 import sys
 
 import bpy
@@ -16,6 +17,12 @@ from ui import robot_control_panel
 
 
 def main() -> None:
+    global robot_control_panel
+    # Text Editor > Run Script reuses sys.modules in the current Blender process.
+    # Remove any registered older panel before reloading this source file.
+    if hasattr(bpy.types.Scene, "robot_control"):
+        robot_control_panel.unregister()
+    robot_control_panel = importlib.reload(robot_control_panel)
     robot_control_panel.register()
     for screen in bpy.data.screens:
         for area in screen.areas:
@@ -24,7 +31,7 @@ def main() -> None:
                 # Solid shading renders image-screen planes as plain gray.
                 # Material Preview displays the PNG textures and emission.
                 area.spaces.active.shading.type = "MATERIAL"
-    print("Day 5 Robot Control ready: 3D Viewport > sidebar (N) > Robot")
+    print("Robot Control ready: 3D Viewport > sidebar (N) > Robot")
 
 
 if __name__ == "__main__":

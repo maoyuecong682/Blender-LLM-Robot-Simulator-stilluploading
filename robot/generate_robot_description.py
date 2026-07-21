@@ -42,8 +42,9 @@ def semantics(joint_name: str) -> dict[str, str]:
     return {"part": part, "side": side, "role": stem}
 
 
+##生成robot_description.json的入口
 def build_description(
-    urdf_path: Path,
+    urdf_path: Path,##调用同一个urdf路径
     display_name: str | None = None,
     build_meta: dict | None = None,
 ) -> dict:

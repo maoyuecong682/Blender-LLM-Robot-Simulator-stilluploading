@@ -20,7 +20,13 @@ class BlenderEyeBackend:
         material = bpy.data.materials.get(obj.name + ".Material") or bpy.data.materials.new(obj.name + ".Material")
         material.use_nodes = True; nodes = material.node_tree.nodes; nodes.clear()
         output = nodes.new("ShaderNodeOutputMaterial"); emission = nodes.new("ShaderNodeEmission")
-        texture = nodes.new("ShaderNodeTexImage"); image = bpy.data.images.load(str(path), check_existing=True); texture.image = image
+        texture = nodes.new("ShaderNodeTexImage")
+        frames = sorted(path.glob("frame_*.png")) if path.is_dir() else []
+        source = frames[0] if frames else path
+        image = bpy.data.images.load(str(source), check_existing=True); texture.image = image
+        if frames:
+            image.source = "SEQUENCE"
+            texture.image_user.frame_duration = len(frames)
         if image.source in {"MOVIE", "SEQUENCE"}:
             texture.image_user.use_auto_refresh = True; texture.image_user.use_cyclic = loop
         material.node_tree.links.new(texture.outputs["Color"], emission.inputs["Color"])
