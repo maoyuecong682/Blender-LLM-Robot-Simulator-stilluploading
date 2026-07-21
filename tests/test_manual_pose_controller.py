@@ -12,7 +12,7 @@ import unittest
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from controller.joint_controller import JointController
+from controller.joint_controller import JointController, UnknownJointError
 from controller.manual_pose_controller import (
     ManualPoseController,
     PoseCompatibilityError,
@@ -48,6 +48,40 @@ class ManualPoseControllerTest(unittest.TestCase):
         self.assertEqual(self.pose.get_joint_value(self.joint), 1.0)
         self.assertTrue(self.pose.dirty)
         self.assertEqual(self.pose.display_name, "Untitled *")
+
+    def test_single_joint_edit_preserves_other_joint_state(self) -> None:
+        other_joint = "right_elbow_joint"
+        other_pose_before = self.pose.get_joint_value(other_joint)
+        other_controller_before = self.joints.get_joint_value(other_joint)
+
+        self.pose.set_joint_value(self.joint, 1.0)
+
+        self.assertEqual(self.interface.calls[-1], {self.joint: 1.0})
+        self.assertEqual(self.pose.get_joint_value(other_joint), other_pose_before)
+        self.assertEqual(
+            self.joints.get_joint_value(other_joint), other_controller_before
+        )
+
+    def test_invalid_batch_preserves_all_layers(self) -> None:
+        pose_before = self.pose.values
+        controller_before = {
+            name: self.joints.get_joint_value(name)
+            for name in self.joints.joints
+        }
+
+        with self.assertRaises(UnknownJointError):
+            self.pose.set_joint_values({self.joint: 1.0, "missing_joint": 0.0})
+
+        self.assertEqual(self.interface.calls, [])
+        self.assertEqual(self.pose.values, pose_before)
+        self.assertEqual(
+            {
+                name: self.joints.get_joint_value(name)
+                for name in self.joints.joints
+            },
+            controller_before,
+        )
+        self.assertFalse(self.pose.dirty)
 
     def test_clamped_value_is_read_back(self) -> None:
         upper = self.joints.joints[self.joint]["limits"]["upper"]

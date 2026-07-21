@@ -8,15 +8,22 @@ import json
 from pathlib import Path
 
 from urdf_parser import parse_urdf
-
+from build_metadata import build_metadata
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 DEFAULT_URDF = PROJECT_ROOT / "urdf/unitree_g1/g1_29dof_mode_11.urdf"
 DEFAULT_OUTPUT = PROJECT_ROOT / "robot/robot_description.json"
 
 
 def semantics(joint_name: str) -> dict[str, str]:
-    """Derive stable body semantics from the G1 joint naming convention."""
+    """Derive stable body semantics from joint naming convention.
+
+    Best-effort heuristic: strips ``_joint`` suffix, detects ``left_`` /
+    ``right_`` prefix for *side*, and classifies *part* from common
+    humanoid joint stems.  Unknown stems fall back to ``part="body"``,
+    ``side="center"``.
+    """
     side = "center"
     stem = joint_name.removesuffix("_joint")
     if stem.startswith("left_"):
@@ -35,16 +42,37 @@ def semantics(joint_name: str) -> dict[str, str]:
     return {"part": part, "side": side, "role": stem}
 
 
-def build_description(urdf_path: Path) -> dict:
+##生成robot_description.json的入口
+def build_description(
+    urdf_path: Path,##调用同一个urdf路径
+    display_name: str | None = None,
+    build_meta: dict | None = None,
+) -> dict:
+    """Build the robot description dictionary from *urdf_path*.
+
+    Parameters
+    ----------
+    urdf_path:
+        Absolute path to the source URDF.
+    display_name:
+        Human-readable robot name.  Defaults to the URDF ``<robot name>``
+        attribute when ``None``.
+    build_meta:
+        Pre-computed ``_build`` metadata.  When ``None``, metadata is
+        computed from *urdf_path* inside this function.
+    """
     parsed = parse_urdf(urdf_path)
     movable = [joint for joint in parsed["joints"] if joint["type"] != "fixed"]
     joints = {}
     for joint in movable:
         if not joint["limits"] or not {"lower", "upper"} <= joint["limits"].keys():
-            raise ValueError(f"Movable joint has no finite position limits: {joint['name']}")
+            raise ValueError(
+                f"Movable joint has no finite position limits: {joint['name']}"
+            )
         joints[joint["name"]] = {
             "type": joint["type"],
             "blender_object": joint["child"],
+            "parent": joint["parent"],
             **semantics(joint["name"]),
             "axis": joint["axis"],
             "origin": joint["origin"],
@@ -52,11 +80,15 @@ def build_description(urdf_path: Path) -> dict:
             "limits": joint["limits"],
         }
 
+    if build_meta is None:
+        build_meta = build_metadata(parsed["name"], urdf_path, PROJECT_ROOT)
+
     return {
+        "_build": build_meta,
         "format_version": 2,
         "robot": {
             "id": parsed["name"],
-            "display_name": "Unitree G1 29-DOF",
+            "display_name": display_name if display_name is not None else parsed["name"],
             "source": {
                 "type": "urdf",
                 "path": urdf_path.resolve().relative_to(PROJECT_ROOT).as_posix(),
@@ -69,26 +101,47 @@ def build_description(urdf_path: Path) -> dict:
             "effort": "newton_meter",
             "angular_velocity": "radian_per_second",
         },
-        "replacement": {
-            "interface": "robot_description",
-            "note": "Replace this file with a description generated for the 38cm Labubu robot.",
-        },
         "joint_count": len(joints),
         "joints": joints,
     }
 
 
 def validate(description: dict) -> None:
+    """Raise ``ValueError`` if *description* is structurally invalid."""
+    # ----- _build -----------------------------------------------------------
+    build = description.get("_build")
+    if not isinstance(build, dict):
+        raise ValueError("Missing or invalid _build section")
+    required_meta = {"robot_id", "urdf_path", "urdf_sha256", "generator_version", "generated_at"}
+    missing_meta = required_meta - set(build.keys())
+    if missing_meta:
+        raise ValueError(f"_build missing keys: {sorted(missing_meta)}")
+
+    # ----- joints -----------------------------------------------------------
     joints = description["joints"]
+    if not isinstance(joints, dict) or not joints:
+        raise ValueError("joints must be a non-empty dict")
     if description["joint_count"] != len(joints):
         raise ValueError("joint_count does not match joints")
+
     for name, joint in joints.items():
-        lower = joint["limits"]["lower"]
-        upper = joint["limits"]["upper"]
+        if not isinstance(joint.get("parent"), str) or not joint["parent"]:
+            raise ValueError(f"Missing or invalid parent: {name}")
+        if not isinstance(joint.get("blender_object"), str) or not joint["blender_object"]:
+            raise ValueError(f"Missing or invalid blender_object: {name}")
+
+        limits = joint.get("limits")
+        if not isinstance(limits, dict):
+            raise ValueError(f"Missing limits: {name}")
+        lower = limits["lower"]
+        upper = limits["upper"]
         if lower > joint["default"] or joint["default"] > upper:
             raise ValueError(f"Default value is outside limits: {name}")
-        if len(joint["axis"]) != 3 or not any(joint["axis"]):
+
+        axis = joint.get("axis")
+        if not isinstance(axis, list) or len(axis) != 3 or not any(axis):
             raise ValueError(f"Invalid axis: {name}")
+
         origin = joint.get("origin")
         if not isinstance(origin, dict):
             raise ValueError(f"Missing origin: {name}")
@@ -100,14 +153,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("urdf", nargs="?", type=Path, default=DEFAULT_URDF)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--check", action="store_true", help="Check output is current without writing")
+    parser.add_argument("--display-name", type=str, default=None,
+                        help="Human-readable robot name (default: URDF <robot name>)")
+    parser.add_argument("--check", action="store_true",
+                        help="Check output is current without writing")
     args = parser.parse_args()
 
-    description = build_description(args.urdf.resolve())
+    description = build_description(args.urdf.resolve(), display_name=args.display_name)
     validate(description)
     rendered = json.dumps(description, ensure_ascii=False, indent=2) + "\n"
     if args.check:
-        if not args.output.exists() or args.output.read_text(encoding="utf-8") != rendered:
+        if not args.output.exists():
+            raise SystemExit(f"Missing: {args.output}")
+        existing = json.loads(args.output.read_text(encoding="utf-8"))
+        # generated_at is a timestamp — ignore it for the comparison
+        description["_build"]["generated_at"] = ""
+        existing.get("_build", {})["generated_at"] = ""
+        if existing != description:
             raise SystemExit(f"Out of date: {args.output}")
         print(f"Valid and current: {args.output} ({description['joint_count']} joints)")
         return

@@ -1,8 +1,15 @@
 {
+  "_build": {
+    "robot_id": "g1_29dof_mode_11",
+    "urdf_path": "urdf/unitree_g1/g1_29dof_mode_11.urdf",
+    "urdf_sha256": "05c15b116ba7abeea0ebe2cf307a81de383c3881f1986b303bb79bec126207de",
+    "generator_version": 1,
+    "generated_at": "2026-07-17T04:05:41.436002+00:00"
+  },
   "format_version": 2,
   "robot": {
     "id": "g1_29dof_mode_11",
-    "display_name": "Unitree G1 29-DOF",
+    "display_name": "g1_29dof_mode_11",
     "source": {
       "type": "urdf",
       "path": "urdf/unitree_g1/g1_29dof_mode_11.urdf"
@@ -15,15 +22,12 @@
     "effort": "newton_meter",
     "angular_velocity": "radian_per_second"
   },
-  "replacement": {
-    "interface": "robot_description",
-    "note": "Replace this file with a description generated for the 38cm Labubu robot."
-  },
   "joint_count": 29,
   "joints": {
     "left_hip_pitch_joint": {
       "type": "revolute",
       "blender_object": "left_hip_pitch_link",
+      "parent": "pelvis",
       "part": "leg",
       "side": "left",
       "role": "hip_pitch",
@@ -55,6 +59,7 @@
     "left_hip_roll_joint": {
       "type": "revolute",
       "blender_object": "left_hip_roll_link",
+      "parent": "left_hip_pitch_link",
       "part": "leg",
       "side": "left",
       "role": "hip_roll",
@@ -86,6 +91,7 @@
     "left_hip_yaw_joint": {
       "type": "revolute",
       "blender_object": "left_hip_yaw_link",
+      "parent": "left_hip_roll_link",
       "part": "leg",
       "side": "left",
       "role": "hip_yaw",
@@ -117,6 +123,7 @@
     "left_knee_joint": {
       "type": "revolute",
       "blender_object": "left_knee_link",
+      "parent": "left_hip_yaw_link",
       "part": "leg",
       "side": "left",
       "role": "knee",
@@ -148,6 +155,7 @@
     "left_ankle_pitch_joint": {
       "type": "revolute",
       "blender_object": "left_ankle_pitch_link",
+      "parent": "left_knee_link",
       "part": "leg",
       "side": "left",
       "role": "ankle_pitch",
@@ -179,6 +187,7 @@
     "left_ankle_roll_joint": {
       "type": "revolute",
       "blender_object": "left_ankle_roll_link",
+      "parent": "left_ankle_pitch_link",
       "part": "leg",
       "side": "left",
       "role": "ankle_roll",
@@ -210,6 +219,7 @@
     "right_hip_pitch_joint": {
       "type": "revolute",
       "blender_object": "right_hip_pitch_link",
+      "parent": "pelvis",
       "part": "leg",
       "side": "right",
       "role": "hip_pitch",
@@ -241,6 +251,7 @@
     "right_hip_roll_joint": {
       "type": "revolute",
       "blender_object": "right_hip_roll_link",
+      "parent": "right_hip_pitch_link",
       "part": "leg",
       "side": "right",
       "role": "hip_roll",
@@ -272,6 +283,7 @@
     "right_hip_yaw_joint": {
       "type": "revolute",
       "blender_object": "right_hip_yaw_link",
+      "parent": "right_hip_roll_link",
       "part": "leg",
       "side": "right",
       "role": "hip_yaw",
@@ -303,6 +315,7 @@
     "right_knee_joint": {
       "type": "revolute",
       "blender_object": "right_knee_link",
+      "parent": "right_hip_yaw_link",
       "part": "leg",
       "side": "right",
       "role": "knee",
@@ -334,6 +347,7 @@
     "right_ankle_pitch_joint": {
       "type": "revolute",
       "blender_object": "right_ankle_pitch_link",
+      "parent": "right_knee_link",
       "part": "leg",
       "side": "right",
       "role": "ankle_pitch",
@@ -365,6 +379,7 @@
     "right_ankle_roll_joint": {
       "type": "revolute",
       "blender_object": "right_ankle_roll_link",
+      "parent": "right_ankle_pitch_link",
       "part": "leg",
       "side": "right",
       "role": "ankle_roll",
@@ -396,6 +411,7 @@
     "waist_yaw_joint": {
       "type": "revolute",
       "blender_object": "waist_yaw_link",
+      "parent": "pelvis",
       "part": "waist",
       "side": "center",
       "role": "waist_yaw",
@@ -427,6 +443,7 @@
     "waist_roll_joint": {
       "type": "revolute",
       "blender_object": "waist_roll_link",
+      "parent": "waist_yaw_link",
       "part": "waist",
       "side": "center",
       "role": "waist_roll",
@@ -458,6 +475,7 @@
     "waist_pitch_joint": {
       "type": "revolute",
       "blender_object": "torso_link",
+      "parent": "waist_roll_link",
       "part": "waist",
       "side": "center",
       "role": "waist_pitch",
@@ -489,6 +507,7 @@
     "left_shoulder_pitch_joint": {
       "type": "revolute",
       "blender_object": "left_shoulder_pitch_link",
+      "parent": "torso_link",
       "part": "arm",
       "side": "left",
       "role": "shoulder_pitch",
@@ -520,6 +539,7 @@
     "left_shoulder_roll_joint": {
       "type": "revolute",
       "blender_object": "left_shoulder_roll_link",
+      "parent": "left_shoulder_pitch_link",
       "part": "arm",
       "side": "left",
       "role": "shoulder_roll",
@@ -551,6 +571,7 @@
     "left_shoulder_yaw_joint": {
       "type": "revolute",
       "blender_object": "left_shoulder_yaw_link",
+      "parent": "left_shoulder_roll_link",
       "part": "arm",
       "side": "left",
       "role": "shoulder_yaw",
@@ -582,6 +603,7 @@
     "left_elbow_joint": {
       "type": "revolute",
       "blender_object": "left_elbow_link",
+      "parent": "left_shoulder_yaw_link",
       "part": "arm",
       "side": "left",
       "role": "elbow",
@@ -613,6 +635,7 @@
     "left_wrist_roll_joint": {
       "type": "revolute",
       "blender_object": "left_wrist_roll_link",
+      "parent": "left_elbow_link",
       "part": "arm",
       "side": "left",
       "role": "wrist_roll",
@@ -644,6 +667,7 @@
     "left_wrist_pitch_joint": {
       "type": "revolute",
       "blender_object": "left_wrist_pitch_link",
+      "parent": "left_wrist_roll_link",
       "part": "arm",
       "side": "left",
       "role": "wrist_pitch",
@@ -675,6 +699,7 @@
     "left_wrist_yaw_joint": {
       "type": "revolute",
       "blender_object": "left_wrist_yaw_link",
+      "parent": "left_wrist_pitch_link",
       "part": "arm",
       "side": "left",
       "role": "wrist_yaw",
@@ -706,6 +731,7 @@
     "right_shoulder_pitch_joint": {
       "type": "revolute",
       "blender_object": "right_shoulder_pitch_link",
+      "parent": "torso_link",
       "part": "arm",
       "side": "right",
       "role": "shoulder_pitch",
@@ -737,6 +763,7 @@
     "right_shoulder_roll_joint": {
       "type": "revolute",
       "blender_object": "right_shoulder_roll_link",
+      "parent": "right_shoulder_pitch_link",
       "part": "arm",
       "side": "right",
       "role": "shoulder_roll",
@@ -768,6 +795,7 @@
     "right_shoulder_yaw_joint": {
       "type": "revolute",
       "blender_object": "right_shoulder_yaw_link",
+      "parent": "right_shoulder_roll_link",
       "part": "arm",
       "side": "right",
       "role": "shoulder_yaw",
@@ -799,6 +827,7 @@
     "right_elbow_joint": {
       "type": "revolute",
       "blender_object": "right_elbow_link",
+      "parent": "right_shoulder_yaw_link",
       "part": "arm",
       "side": "right",
       "role": "elbow",
@@ -830,6 +859,7 @@
     "right_wrist_roll_joint": {
       "type": "revolute",
       "blender_object": "right_wrist_roll_link",
+      "parent": "right_elbow_link",
       "part": "arm",
       "side": "right",
       "role": "wrist_roll",
@@ -861,6 +891,7 @@
     "right_wrist_pitch_joint": {
       "type": "revolute",
       "blender_object": "right_wrist_pitch_link",
+      "parent": "right_wrist_roll_link",
       "part": "arm",
       "side": "right",
       "role": "wrist_pitch",
@@ -892,6 +923,7 @@
     "right_wrist_yaw_joint": {
       "type": "revolute",
       "blender_object": "right_wrist_yaw_link",
+      "parent": "right_wrist_pitch_link",
       "part": "arm",
       "side": "right",
       "role": "wrist_yaw",

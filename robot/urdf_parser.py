@@ -18,6 +18,7 @@ def origin(element: ET.Element | None) -> dict[str, list[float]]:
     }
 
 
+##urdf解析入口
 def parse_urdf(urdf_path: Path) -> dict:
     """Return the links and joints needed by Blender and description generation."""
     robot = ET.parse(urdf_path).getroot()
