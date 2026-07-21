@@ -76,6 +76,9 @@ class BlenderInterface:
 
         # Object lookup and matrix construction finish before scene mutation.
         for obj, matrix, joint_name, value in prepared:
+            # Quaternion storage avoids Euler decomposition drift around URDF
+            # quarter-turn origins (for example rpy pitch ~= pi/2).
+            obj.rotation_mode = "QUATERNION"
             obj.matrix_local = matrix
             obj["joint_target"] = value
             obj["joint_target_name"] = joint_name

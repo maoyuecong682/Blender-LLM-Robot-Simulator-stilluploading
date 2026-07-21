@@ -1,0 +1,15 @@
+{
+  "urdf": "urdf/labubu_10cm/labubu_10cm.urdf",
+  "description": "robot/labubu_10cm_description.json",
+  "scene": "blender/labubu_10cm_scene.blend",
+  "display_name": "Labubu 10cm",
+  "audio_clips": "tests/fixtures/media/audio",
+  "eye_clips": "tests/fixtures/media/eyes",
+  "eye_display": {
+    "parent": "roll_link",
+    "screens": {
+      "left": {"object": "RobotEyeScreen.L", "location": [0.0225, 0.0077, 0.0494], "size": [0.018, 0.018]},
+      "right": {"object": "RobotEyeScreen.R", "location": [0.0225, -0.0077, 0.0494], "size": [0.018, 0.018]}
+    }
+  }
+}

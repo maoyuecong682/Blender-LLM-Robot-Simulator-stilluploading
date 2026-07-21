@@ -199,6 +199,7 @@ class ROBOTCONTROL_PG_state(PropertyGroup):
             ("arm", "Arms", "Arm joints"),
             ("leg", "Legs", "Leg joints"),
             ("waist", "Waist", "Waist joints"),
+            ("head", "Head", "Head, eye, and ear joints"),
         ),
         update=filter_updated,
     )

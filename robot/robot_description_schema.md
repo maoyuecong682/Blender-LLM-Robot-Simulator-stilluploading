@@ -51,7 +51,7 @@ python3 robot/generate_robot_description.py --check
 | `type` | URDF 关节类型 |
 | `blender_object` | 承载关节变换的 child link 对象 |
 | `parent` | 父 link |
-| `part` | `leg`、`arm`、`waist` 或 `body` |
+| `part` | `head`、`leg`、`arm`、`waist` 或 `body` |
 | `side` | `left`、`right` 或 `center` |
 | `role` | 与机器人型号无关的语义角色 |
 | `axis` | URDF 局部旋转轴 |

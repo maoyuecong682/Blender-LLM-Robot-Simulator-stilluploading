@@ -1,0 +1,627 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="labubu_38cm">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.00111403689844047 5.13740019936452E-06 -0.0477142803130401" rpy="0 0 0" />
+      <mass value="0.106872644364312" />
+      <inertia ixx="8.38473476615829E-05" ixy="9.98578142357702E-10" ixz="1.64590275791123E-07" iyy="3.64625623739042E-05" iyz="2.67783286685409E-09" izz="5.7698197122086E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.86 0.86 0.82 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="head_pitch_link">
+    <inertial>
+      <origin xyz="0 2.30237635104671E-07 2.23489826757563E-07" rpy="0 0 0" />
+      <mass value="0.00199104230284593" />
+      <inertia ixx="1.6964293171697E-07" ixy="2.75335569341933E-14" ixz="3.13221409883689E-14" iyy="9.07888180713588E-08" iyz="1.02450633666123E-16" izz="9.07888180652631E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/head_pitch_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/head_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_head_pitch" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 -1.5708 0" />
+    <parent link="base_link" />
+    <child link="head_pitch_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.6" upper="0.4" effort="1" velocity="1" />
+  </joint>
+  <link name="head_roll_link">
+    <inertial>
+      <origin xyz="7.64765323168807E-09 0.0137109668597214 -0.000622705876515891" rpy="0 0 0" />
+      <mass value="0.00925240815388148" />
+      <inertia ixx="1.35232407703426E-06" ixy="2.76968933544854E-12" ixz="7.08869257113964E-13" iyy="1.58726812233516E-06" iyz="-1.10880734791139E-07" izz="9.18610206621746E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/head_roll_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/head_roll_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_head_roll" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 -1.5708 0" />
+    <parent link="head_pitch_link" />
+    <child link="head_roll_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.5" upper="0.5" effort="1" velocity="1" />
+  </joint>
+  <link name="head_yaw_link">
+    <inertial>
+      <origin xyz="0.00698725199705698 -3.58330531220874E-05 0.0611102114629642" rpy="0 0 0" />
+      <mass value="0.207268560940663" />
+      <inertia ixx="0.000299907306580497" ixy="-1.18132572851258E-07" ixz="1.31187592360704E-06" iyy="0.000161156521575345" iyz="2.03769874404335E-07" izz="0.000233681773747948" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/head_yaw_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/head_yaw_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_head_yaw" type="revolute">
+    <origin xyz="0 0.014 0" rpy="-1.5708 -1.5708 0" />
+    <parent link="head_roll_link" />
+    <child link="head_yaw_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.2" upper="1.2" effort="1" velocity="1" />
+  </joint>
+  <link name="eye_left_link">
+    <inertial>
+      <origin xyz="0.0276915030797757 0.0108828565824875 -0.0329385871660796" rpy="0 0 0" />
+      <mass value="0.0168512052238597" />
+      <inertia ixx="6.2309790342336E-06" ixy="9.45746191124731E-08" ixz="7.33058189679529E-08" iyy="6.02744732919639E-06" iyz="2.87591161872059E-08" izz="2.86595279964866E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_left_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_left_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_eye_left" type="revolute">
+    <origin xyz="0.0353 0.017 0.0795" rpy="0 0 0" />
+    <parent link="head_yaw_link" />
+    <child link="eye_left_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.16" upper="0.16" effort="1" velocity="1" />
+  </joint>
+  <link name="eye_lens_left_link">
+    <inertial>
+      <origin xyz="0.034510720027566 0.0135627579695893 -0.0344997256891096" rpy="0 0 0" />
+      <mass value="0.00273373433435153" />
+      <inertia ixx="2.40314576845433E-07" ixy="2.42367564799967E-08" ixz="-5.78189738222758E-12" iyy="1.88170040478861E-07" iyz="8.72095085554737E-12" izz="8.01320115058921E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_lens_left_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_lens_left_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_eye_lens_left" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="eye_left_link" />
+    <child link="eye_lens_left_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="eye_right_link">
+    <inertial>
+      <origin xyz="0.0265478137991401 -0.00990237517197104 -0.032636267556547" rpy="0 0 0" />
+      <mass value="0.0141175052323113" />
+      <inertia ixx="5.9929647502032E-06" ixy="-6.77437714328925E-08" ixz="7.37622946743105E-08" iyy="5.83695867586811E-06" iyz="-2.75678904175471E-08" izz="2.78580480983631E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_right_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_right_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_eye_right" type="revolute">
+    <origin xyz="0.0353 -0.017 0.0795" rpy="0 0 0" />
+    <parent link="head_yaw_link" />
+    <child link="eye_right_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.16" upper="0.16" effort="1" velocity="1" />
+    <mimic joint="joint_eye_left" multiplier="1" offset="0" />
+  </joint>
+  <link name="eye_lens_right_link">
+    <inertial>
+      <origin xyz="0.0347415966377806 -0.0129599253585341 -0.0344997264017071" rpy="0 0 0" />
+      <mass value="0.00273373426737222" />
+      <inertia ixx="2.41143107890121E-07" ixy="-2.3313770312583E-08" ixz="1.52952773073444E-12" iyy="1.87341556385718E-07" iyz="1.03640645471166E-11" izz="8.01320145903504E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_lens_right_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/eye_lens_right_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_eye_lens_right" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="eye_right_link" />
+    <child link="eye_lens_right_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="ear_left_link">
+    <inertial>
+      <origin xyz="0.0300468137033286 6.93889390390723E-18 -0.0056396015388855" rpy="0 0 0" />
+      <mass value="0.0021629224160195" />
+      <inertia ixx="1.63699622619001E-08" ixy="-1.67321882204172E-22" ixz="7.17441929034489E-09" iyy="8.44069785827625E-07" iyz="1.85824217639373E-13" izz="8.37312704052567E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/ear_left_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/ear_left_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_ear_left" type="revolute">
+    <origin xyz="-0.0042 0.0357 0.1374" rpy="-1.5708 -1.5708 0" />
+    <parent link="head_yaw_link" />
+    <child link="ear_left_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.2" upper="1.2" effort="1" velocity="1" />
+  </joint>
+  <link name="ear_right_link">
+    <inertial>
+      <origin xyz="0.0300468137033285 -1.17093834628434E-17 0.00563960153888549" rpy="0 0 0" />
+      <mass value="0.0021629224160195" />
+      <inertia ixx="1.63699622619001E-08" ixy="3.10705067883033E-22" ixz="-7.17441929034457E-09" iyy="8.4406978582762E-07" iyz="1.85824217638762E-13" izz="8.37312704052561E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/ear_right_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/ear_right_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_ear_right" type="revolute">
+    <origin xyz="-0.0042 -0.0357 0.1374" rpy="-1.5708 -1.5708 0" />
+    <parent link="head_yaw_link" />
+    <child link="ear_right_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.2" upper="1.2" effort="1" velocity="1" />
+  </joint>
+  <link name="link_face">
+    <inertial>
+      <origin xyz="0.060606216496977 -0.000391002093065887 0.0494309326564583" rpy="0 0 0" />
+      <mass value="0.0858358567609016" />
+      <inertia ixx="0.000241919338954202" ixy="4.23925049993411E-07" ixz="-4.14641161015109E-06" iyy="9.51801051339239E-05" iyz="-7.93314925171782E-07" izz="0.000171430047792131" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/link_face.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1.0 0.82 0.72 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/link_face.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_face" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="head_yaw_link" />
+    <child link="link_face" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="nose_link">
+    <inertial>
+      <origin xyz="0.0827858991154674 2.38748488439525E-05 0.0361571674349902" rpy="0 0 0" />
+      <mass value="0.000776207920595941" />
+      <inertia ixx="3.56531436743601E-08" ixy="-1.9021633512784E-10" ixz="1.48487545178622E-09" iyy="1.56242813454409E-08" iyz="-1.89886458230775E-10" izz="2.75199104122476E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/nose_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.18 0.09 0.04 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/nose_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_nose" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="head_yaw_link" />
+    <child link="nose_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="waist_pitch_link">
+    <inertial>
+      <origin xyz="0 2.30237635110309E-07 2.23489826749265E-07" rpy="0 0 0" />
+      <mass value="0.00199104230284592" />
+      <inertia ixx="1.6964293171697E-07" ixy="2.75335569271452E-14" ixz="3.13221409708338E-14" iyy="9.07888180713586E-08" iyz="1.02450612863456E-16" izz="9.07888180652628E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/waist_pitch_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/waist_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_waist_pitch" type="revolute">
+    <origin xyz="0 0 -0.079" rpy="-1.5708 -1.5708 0" />
+    <parent link="base_link" />
+    <child link="waist_pitch_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.4" upper="0.4" effort="1" velocity="1" />
+  </joint>
+  <link name="waist_roll_link">
+    <inertial>
+      <origin xyz="0.000185537516360945 -0.0138660928779747 -0.000475075090325319" rpy="0 0 0" />
+      <mass value="0.0189984729834864" />
+      <inertia ixx="2.43658935967968E-06" ixy="5.90039210896772E-11" ixz="6.12378800397053E-11" iyy="6.00535842148298E-06" iyz="1.63421139983601E-08" izz="5.00215382402339E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/waist_roll_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/waist_roll_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_waist_roll" type="revolute">
+    <origin xyz="0 0 0" rpy="-1.5708 -1.5708 0" />
+    <parent link="waist_pitch_link" />
+    <child link="waist_roll_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.25" upper="0.25" effort="1" velocity="1" />
+  </joint>
+  <link name="leg_left_link">
+    <inertial>
+      <origin xyz="-0.0379640024731505 0.0039610310227665 0.0217557820539726" rpy="0 0 0" />
+      <mass value="0.0557437710462194" />
+      <inertia ixx="1.44012858494516E-05" ixy="2.54691728948152E-06" ixz="6.04744122565452E-06" iyy="2.4905689068738E-05" iyz="-9.92648121635171E-07" izz="2.66816752168168E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/leg_left_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/leg_left_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_leg_left" type="fixed">
+    <origin xyz="0.025313 -0.013434 0" rpy="1.5708 0 1.2217" />
+    <parent link="waist_roll_link" />
+    <child link="leg_left_link" />
+    <axis xyz="0 0 1" />
+  </joint>
+  <link name="leg_right_link">
+    <inertial>
+      <origin xyz="-0.0379640910882245 0.00396116460382517 -0.0217556222219892" rpy="0 0 0" />
+      <mass value="0.05574384056807" />
+      <inertia ixx="1.44014052716447E-05" ixy="2.54671582658936E-06" ixz="-6.04753974773516E-06" iyy="2.49056920042476E-05" iyz="9.9270229617822E-07" izz="2.66813693277344E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/leg_right_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/leg_right_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_leg_right" type="fixed">
+    <origin xyz="-0.025313 -0.013434 0" rpy="1.5708 0 1.9199" />
+    <parent link="waist_roll_link" />
+    <child link="leg_right_link" />
+    <axis xyz="0 0 1" />
+  </joint>
+  <link name="arm_left_base_link">
+    <inertial>
+      <origin xyz="-0.00370517940686071 -1.56531024362807E-10 -0.0115829081395432" rpy="0 0 0" />
+      <mass value="0.00665363157853486" />
+      <inertia ixx="2.44795255618912E-07" ixy="-7.94377229729817E-15" ixz="1.12644544217747E-08" iyy="3.66228563146564E-07" iyz="3.72647061018736E-15" izz="4.51931220447826E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_left_base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_left_base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_arm_left_base" type="fixed">
+    <origin xyz="-0.001 0.049473 -0.017253" rpy="-3.1416 -1.3963 1.5708" />
+    <parent link="base_link" />
+    <child link="arm_left_base_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="arm_left_shoulder_pitch_link">
+    <inertial>
+      <origin xyz="-3.34970731707962E-11 -0.000595294918132895 0.00501512901867906" rpy="0 0 0" />
+      <mass value="0.00122594058490294" />
+      <inertia ixx="2.82264229747037E-08" ixy="2.35588059957578E-15" ixz="3.78061771601667E-15" iyy="1.96959823464243E-08" iyz="-1.03977717880752E-10" izz="2.63803206287163E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_left_shoulder_pitch_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.76078431372549 0.647058823529412 0.282352941176471 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_left_shoulder_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_arm_left_shoulder_pitch" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="arm_left_base_link" />
+    <child link="arm_left_shoulder_pitch_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.57079632679" upper="1.57079632679" effort="1" velocity="1" />
+  </joint>
+  <link name="arm_left_hand_link">
+    <inertial>
+      <origin xyz="0.0263398923621822 0.000386741354901014 0.0149156934345231" rpy="0 0 0" />
+      <mass value="0.0085635356416286" />
+      <inertia ixx="5.55064302279188E-07" ixy="3.27364609640218E-08" ixz="-6.96741076013522E-08" iyy="1.5889938267497E-06" iyz="3.39074454544092E-08" izz="1.42438329690209E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_left_hand_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_left_hand_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_arm_left_shoulder_roll" type="revolute">
+    <origin xyz="0 -0.0127 0.011" rpy="-1.5708 -1.5708 0" />
+    <parent link="arm_left_shoulder_pitch_link" />
+    <child link="arm_left_hand_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1" upper="0.6" effort="1" velocity="1" />
+  </joint>
+  <link name="arm_right_base_link">
+    <inertial>
+      <origin xyz="-0.00370517940686063 1.56531039553587E-10 0.0115829081395432" rpy="0 0 0" />
+      <mass value="0.00665363157853486" />
+      <inertia ixx="2.44795255618912E-07" ixy="7.94377211710384E-15" ixz="-1.12644544217748E-08" iyy="3.66228563146564E-07" iyz="3.72647055528197E-15" izz="4.51931220447826E-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_right_base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_right_base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_arm_right_base" type="fixed">
+    <origin xyz="-0.001 -0.049473 -0.017253" rpy="0 -1.3963 -1.5708" />
+    <parent link="base_link" />
+    <child link="arm_right_base_link" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="arm_right_shoulder_pitch_link">
+    <inertial>
+      <origin xyz="-1.0671524081074E-10 -0.00059529492585758 -0.00501512901781726" rpy="0 0 0" />
+      <mass value="0.00122594058588415" />
+      <inertia ixx="2.82264229423059E-08" ixy="-2.24523768560751E-15" ixz="3.37004518218599E-15" iyy="1.96959822840098E-08" iyz="1.03977693334943E-10" izz="2.63803205805312E-08" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_right_shoulder_pitch_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.76078431372549 0.647058823529412 0.282352941176471 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_right_shoulder_pitch_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_arm_right_shoulder_pitch" type="revolute">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="arm_right_base_link" />
+    <child link="arm_right_shoulder_pitch_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.57079632679" upper="1.57079632679" effort="1" velocity="1" />
+  </joint>
+  <link name="arm_right_hand_link">
+    <inertial>
+      <origin xyz="-0.0263411236609586 0.000386904394839675 0.0149159429091383" rpy="0 0 0" />
+      <mass value="0.00856443657136098" />
+      <inertia ixx="5.55131940902882E-07" ixy="-3.27394052491051E-08" ixz="6.96858730250714E-08" iyy="1.58911748449922E-06" iyz="3.38562512510757E-08" izz="1.42449049856824E-06" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_right_hand_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://labubu_38cm_description/meshes/arm_right_hand_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="joint_arm_right_shoulder_roll" type="revolute">
+    <origin xyz="0 -0.0127 -0.011" rpy="-1.5708 -1.5708 0" />
+    <parent link="arm_right_shoulder_pitch_link" />
+    <child link="arm_right_hand_link" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1" upper="0.6" effort="1" velocity="1" />
+  </joint>
+</robot>

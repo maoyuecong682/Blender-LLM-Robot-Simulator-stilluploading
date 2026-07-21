@@ -33,7 +33,7 @@ def assert_layers_consistent(state, joint_name: str, obj, expected: float) -> No
 
 
 def select_with_available_filters(state, name: str, spec: dict) -> None:
-    supported_parts = {"arm", "leg", "waist"}
+    supported_parts = {"arm", "leg", "waist", "head"}
     supported_sides = {"left", "right", "center"}
     state.body_part = spec.get("part") if spec.get("part") in supported_parts else "all"
     state.side = spec.get("side") if spec.get("side") in supported_sides else "all"

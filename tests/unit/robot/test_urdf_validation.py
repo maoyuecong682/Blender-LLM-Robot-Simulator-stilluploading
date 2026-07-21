@@ -19,6 +19,22 @@ FIXTURES = PROJECT_ROOT / "tests/fixtures/robots"
 
 
 class UrdfValidationTest(unittest.TestCase):
+    def test_joint_prefix_and_infix_side_are_classified(self):
+        from robot.generate_robot_description import semantics
+
+        self.assertEqual(
+            semantics("joint_arm_left_shoulder_pitch"),
+            {"part": "arm", "side": "left", "role": "arm_shoulder_pitch"},
+        )
+        self.assertEqual(
+            semantics("joint_waist_roll"),
+            {"part": "waist", "side": "center", "role": "waist_roll"},
+        )
+        self.assertEqual(
+            semantics("joint_ear_left"),
+            {"part": "head", "side": "left", "role": "ear"},
+        )
+
     def test_generic_legal_fixtures_build_descriptions(self):
         expected = {
             "minimal_revolute": (1, "revolute", True),

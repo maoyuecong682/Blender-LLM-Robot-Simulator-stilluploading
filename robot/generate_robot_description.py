@@ -33,19 +33,24 @@ def semantics(joint_name: str) -> dict[str, str]:
     humanoid joint stems.  Unknown stems fall back to ``part="body"``,
     ``side="center"``.
     """
+    stem = joint_name.removeprefix("joint_").removesuffix("_joint")
+    tokens = stem.split("_")
     side = "center"
-    stem = joint_name.removesuffix("_joint")
-    if stem.startswith("left_"):
-        side, stem = "left", stem.removeprefix("left_")
-    elif stem.startswith("right_"):
-        side, stem = "right", stem.removeprefix("right_")
+    for candidate in ("left", "right"):
+        if candidate in tokens:
+            side = candidate
+            tokens.remove(candidate)
+            break
+    stem = "_".join(tokens)
 
-    if stem.startswith(("hip_", "knee", "ankle_")):
+    if any(token in {"leg", "hip", "knee", "ankle"} for token in tokens):
         part = "leg"
-    elif stem.startswith(("shoulder_", "elbow", "wrist_")):
+    elif any(token in {"arm", "shoulder", "elbow", "wrist", "hand"} for token in tokens):
         part = "arm"
-    elif stem.startswith("waist_"):
+    elif "waist" in tokens:
         part = "waist"
+    elif any(token in {"head", "eye", "ear", "face", "nose", "neck"} for token in tokens):
+        part = "head"
     else:
         part = "body"
     return {"part": part, "side": side, "role": stem}

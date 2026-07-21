@@ -3,10 +3,21 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = PROJECT_ROOT / "configs/robot.json"
+
+
+def _config_path() -> Path:
+    configured = os.environ.get("ROBOT_CONFIG")
+    if not configured:
+        return PROJECT_ROOT / "configs/robot.json"
+    path = Path(configured)
+    return path.resolve() if path.is_absolute() else (PROJECT_ROOT / path).resolve()
+
+
+CONFIG_PATH = _config_path()
 
 
 def load_robot_config(path: Path = CONFIG_PATH) -> dict[str, object]:

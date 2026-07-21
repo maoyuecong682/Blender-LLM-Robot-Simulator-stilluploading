@@ -1,0 +1,457 @@
+{
+  "_build": {
+    "robot_id": "labubu_38cm",
+    "urdf_path": "urdf/labubu_38cm/labubu_38cm.urdf",
+    "urdf_sha256": "335caa578f6f0bdca5d83cb643a652623d4d091d1c6d4e3c2ae370550335926c",
+    "generator_version": 1,
+    "generated_at": "2026-07-21T08:42:21.445005+00:00"
+  },
+  "format_version": 2,
+  "robot": {
+    "id": "labubu_38cm",
+    "display_name": "Labubu 38cm",
+    "source": {
+      "type": "urdf",
+      "path": "urdf/labubu_38cm/labubu_38cm.urdf"
+    },
+    "root_link": "base_link"
+  },
+  "units": {
+    "angle": "radian",
+    "length": "meter",
+    "effort": "newton_meter",
+    "angular_velocity": "radian_per_second"
+  },
+  "joint_count": 13,
+  "joints": {
+    "joint_head_pitch": {
+      "type": "revolute",
+      "blender_object": "head_pitch_link",
+      "parent": "base_link",
+      "part": "head",
+      "side": "center",
+      "role": "head_pitch",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -0.6,
+        "upper": 0.4,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_head_roll": {
+      "type": "revolute",
+      "blender_object": "head_roll_link",
+      "parent": "head_pitch_link",
+      "part": "head",
+      "side": "center",
+      "role": "head_roll",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -0.5,
+        "upper": 0.5,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_head_yaw": {
+      "type": "revolute",
+      "blender_object": "head_yaw_link",
+      "parent": "head_roll_link",
+      "part": "head",
+      "side": "center",
+      "role": "head_yaw",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.014,
+          0.0
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -1.2,
+        "upper": 1.2,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_eye_left": {
+      "type": "revolute",
+      "blender_object": "eye_left_link",
+      "parent": "head_yaw_link",
+      "part": "head",
+      "side": "left",
+      "role": "eye",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0353,
+          0.017,
+          0.0795
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -0.16,
+        "upper": 0.16,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_eye_right": {
+      "type": "revolute",
+      "blender_object": "eye_right_link",
+      "parent": "head_yaw_link",
+      "part": "head",
+      "side": "right",
+      "role": "eye",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0353,
+          -0.017,
+          0.0795
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -0.16,
+        "upper": 0.16,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_ear_left": {
+      "type": "revolute",
+      "blender_object": "ear_left_link",
+      "parent": "head_yaw_link",
+      "part": "head",
+      "side": "left",
+      "role": "ear",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          -0.0042,
+          0.0357,
+          0.1374
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -1.2,
+        "upper": 1.2,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_ear_right": {
+      "type": "revolute",
+      "blender_object": "ear_right_link",
+      "parent": "head_yaw_link",
+      "part": "head",
+      "side": "right",
+      "role": "ear",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          -0.0042,
+          -0.0357,
+          0.1374
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -1.2,
+        "upper": 1.2,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_waist_pitch": {
+      "type": "revolute",
+      "blender_object": "waist_pitch_link",
+      "parent": "base_link",
+      "part": "waist",
+      "side": "center",
+      "role": "waist_pitch",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          -0.079
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -0.4,
+        "upper": 0.4,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_waist_roll": {
+      "type": "revolute",
+      "blender_object": "waist_roll_link",
+      "parent": "waist_pitch_link",
+      "part": "waist",
+      "side": "center",
+      "role": "waist_roll",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -0.25,
+        "upper": 0.25,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_arm_left_shoulder_pitch": {
+      "type": "revolute",
+      "blender_object": "arm_left_shoulder_pitch_link",
+      "parent": "arm_left_base_link",
+      "part": "arm",
+      "side": "left",
+      "role": "arm_shoulder_pitch",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -1.57079632679,
+        "upper": 1.57079632679,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_arm_left_shoulder_roll": {
+      "type": "revolute",
+      "blender_object": "arm_left_hand_link",
+      "parent": "arm_left_shoulder_pitch_link",
+      "part": "arm",
+      "side": "left",
+      "role": "arm_shoulder_roll",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          -0.0127,
+          0.011
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -1.0,
+        "upper": 0.6,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_arm_right_shoulder_pitch": {
+      "type": "revolute",
+      "blender_object": "arm_right_shoulder_pitch_link",
+      "parent": "arm_right_base_link",
+      "part": "arm",
+      "side": "right",
+      "role": "arm_shoulder_pitch",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -1.57079632679,
+        "upper": 1.57079632679,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    },
+    "joint_arm_right_shoulder_roll": {
+      "type": "revolute",
+      "blender_object": "arm_right_hand_link",
+      "parent": "arm_right_shoulder_pitch_link",
+      "part": "arm",
+      "side": "right",
+      "role": "arm_shoulder_roll",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          -0.0127,
+          -0.011
+        ],
+        "rpy": [
+          -1.5708,
+          -1.5708,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limits": {
+        "lower": -1.0,
+        "upper": 0.6,
+        "effort": 1.0,
+        "velocity": 1.0
+      }
+    }
+  }
+}
