@@ -129,6 +129,10 @@ class JointController:
             raise UnknownJointError(f"Unknown controllable joint: {joint_name}")
         return self._values[joint_name]
 
+    def get_joint_values(self) -> dict[str, float]:
+        """Return every current absolute target in Robot Description order."""
+        return self._values.copy()
+
     def reset_joint(self, joint_name: str) -> None:
         if joint_name not in self.joints:
             raise UnknownJointError(f"Unknown controllable joint: {joint_name}")

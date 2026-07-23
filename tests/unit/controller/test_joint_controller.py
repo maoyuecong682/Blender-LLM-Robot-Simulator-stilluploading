@@ -45,6 +45,13 @@ class JointControllerTest(unittest.TestCase):
         self.assertEqual(values, {self.joint: self.target})
         self.assertIn(self.joint, specs)
         self.assertEqual(self.controller.get_joint_value(self.joint), self.target)
+        self.assertEqual(self.controller.get_joint_values()[self.joint], self.target)
+
+    def test_get_all_joint_values_returns_an_ordered_copy(self) -> None:
+        values = self.controller.get_joint_values()
+        self.assertEqual(list(values), list(self.controller.joints))
+        values[self.joint] = 999.0
+        self.assertNotEqual(self.controller.get_joint_value(self.joint), 999.0)
 
     def test_multiple_joint_command_is_sent_once(self) -> None:
         try:
