@@ -1,1 +1,0 @@
-"""Motion Compiler tests."""

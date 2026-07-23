@@ -60,7 +60,10 @@ class ManualPoseController:
         return robot_id
 
     def _controller_values(self) -> dict[str, float]:
-        return self.joint_controller.get_joint_values()
+        return {
+            name: self.joint_controller.get_joint_value(name)
+            for name in self.joint_controller.joints
+        }
 
     @property
     def dirty(self) -> bool:

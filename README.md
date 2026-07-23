@@ -20,20 +20,9 @@ runtime/behavior_command.json
         ├── JointController → BlenderInterface
         ├── AudioManager → BlenderAudioBackend
         └── EyeClipManager → BlenderEyeBackend
-
-runtime/node_command.json
-        ↓ ClosedLoopNode（command_id 去重、协议校验）
-        ↓ MotionPlayer（验证并读取正式 trajectory.bin）
-        ↓ JointController → BlenderInterface
-        ↓
-runtime/node_status.json（ready / accepted / running / completed / failed）
 ```
 
 `robot_description.json` 是上层唯一的机器人身体接口。控制器、UI 和行为层不解析 URDF，也不应写死厂商、型号或关节名称。
-
-动作设计源使用 Motion Authoring 1.0 `.motion.json`；标准编译器生成连续 C2 模型、1000 Hz 整数执行轨迹、调试 JSON 和编译报告。机器人运行时以经过 CRC32、SHA-256、Robot Profile 和关节顺序验证的 `.trajectory.bin` 为执行真值。Labubu 10cm 的 10 个正式动作位于 [`compiled/labubu_10cm/`](compiled/labubu_10cm/README.md)，编译规则见 [Motion Compiler v1](docs/motion_compiler.md)。
-
-Motion Authoring 面板提供连续轨迹之前的人工设计流程：使用现有关节滑块摆姿态，捕获完整 Pose，以 Transition、Hold、Repeat 编排简单时间线，再验证并导出 `schema_version: "1.0"` 的 `.motion.json`。它不生成曲线或关键帧，详见 [Motion Authoring Pipeline](docs/motion_authoring.md)。
 
 ## 环境
 
@@ -101,13 +90,7 @@ python3 robot/build_robot_assets.py path/to/robot.urdf \
 ./demo/open_robot_ui.sh
 ```
 
-启动 Labubu 10cm 及其 10 个正式动作：
-
-```bash
-ROBOT_CONFIG=configs/labubu_10cm.json ./demo/open_robot_ui.sh
-```
-
-进入 3D Viewport，按 `N`。`Robot` 标签提供现有关节控制，`Motion Authoring` 标签提供关键姿态捕获和动作编排。控制面板支持：
+进入 3D Viewport，按 `N`，打开 `Robot` 标签。面板支持：
 
 - 按身体部位和左右侧筛选关节；
 - 使用弧度或归一化滑块调节绝对关节位置；
@@ -143,97 +126,6 @@ ROBOT_CONFIG=configs/labubu_10cm.json ./demo/open_robot_ui.sh
 ```
 
 三个 section 可以按需出现，但命令不能为空。`BehaviorExecutor` 会先验证全部 section；任何一个无效时，整条命令都不会部分执行。`BehaviorCommandReceiver` 支持在 Blender 主线程定时读取文件，并允许相同内容被重新写入后再次执行。
-
-## 动作闭环节点
-
-Blender 控制面板启动时会同时注册 `ClosedLoopNode`。伙伴程序通过两个原子 JSON 文件与它通信：
-
-```text
-伙伴写入 runtime/node_command.json
-                  ↓
-        ClosedLoopNode + MotionPlayer
-                  ↓
-节点写入 runtime/node_status.json
-```
-
-这是当前的本机闭环协议 v1。伙伴程序必须为每条命令生成新的非空 `command_id`；同一进程内已经处理过的 ID 不会再次执行。
-
-### 播放动作
-
-向 `runtime/node_command.json` 写入：
-
-```json
-{
-  "protocol_version": 1,
-  "command_id": "partner-0001",
-  "type": "motion.play",
-  "motion_id": "annoyed_shaking_head",
-  "loop": false,
-  "playback_rate": 1.0
-}
-```
-
-字段规则：
-
-- `protocol_version`：当前必须为 `1`。
-- `command_id`：伙伴生成的唯一命令 ID，用于执行去重和响应关联。
-- `type`：播放必须为 `motion.play`。
-- `motion_id`：只能包含字母、数字、下划线和连字符；节点只会在当前机器人的 `compiled/<robot.id>/` 中查找同名 `.trajectory.bin`。
-- `loop`：可省略，默认 `false`。
-- `playback_rate`：可省略，默认 `1.0`，必须在 `(0, 1]` 内。慢放仍满足正式轨迹的动态限制；快放会改变速度、加速度和 jerk，必须重新编译成独立的正式动作，不能在运行时直接加速。
-
-节点在执行前会验证二进制的 CRC32、内部 SHA-256、Robot Profile 哈希和关节顺序。验证失败时不会移动机器人。
-
-### 停止动作
-
-```json
-{
-  "protocol_version": 1,
-  "command_id": "partner-0002",
-  "type": "motion.stop"
-}
-```
-
-停止响应会在 `stopped_command_id` 中指出被停止的播放命令。新的播放命令也可以抢占当前动作；被抢占动作会先产生 `stopped` 状态，原因为 `preempted`。
-
-### 状态反馈
-
-`runtime/node_status.json` 始终保存最新状态。典型运行状态：
-
-```json
-{
-  "protocol_version": 1,
-  "timestamp": "2026-07-23T06:00:00+00:00",
-  "command_id": "partner-0001",
-  "type": "motion.play",
-  "status": "running",
-  "motion_id": "annoyed_shaking_head",
-  "loop": false,
-  "playback_rate": 1.0,
-  "duration_us": 14180256,
-  "elapsed_us": 3500000,
-  "progress": 0.246822,
-  "cycle": 0
-}
-```
-
-状态含义：
-
-- `ready`：Blender 节点和定时器已经启动。
-- `accepted`：命令与执行文件验证通过。
-- `running`：动作正在执行；非循环动作的 `progress` 从 0 到 1。
-- `completed`：非循环动作到达正式轨迹终点，或停止命令执行完成。
-- `stopped`：播放被新动作抢占。
-- `failed`：协议、文件、完整性或运行时执行失败；原因写入 `error`。
-- `duplicate`：`command_id` 已经处理过，因此没有重复执行。
-
-播放器直接读取最终 `.trajectory.bin` 的官方整数样本，根据单调时钟选择最邻近样本并提交完整关节批次。Blender 定时器默认每 10 ms 调度一次，不会修改或重新插值轨迹数据；最终终点样本必定被应用。
-
-协议实现：
-
-- [`behavior/closed_loop.py`](behavior/closed_loop.py)：文件接收、协议校验、命令去重和定时器。
-- [`behavior/motion_player.py`](behavior/motion_player.py)：二进制验证、时钟播放、循环、抢占和完成判断。
-- [`behavior/status_writer.py`](behavior/status_writer.py)：原子状态 JSON 输出。
 
 ### 左右眼屏与素材组合
 
@@ -281,13 +173,6 @@ python3 -m unittest discover -s tests/unit -t . -p 'test_*.py' -v
 ```
 
 Behavior 编排、命令接收、Controller、Pose、URDF 分类及媒体 Manager 分包测试；其中 BehaviorExecutor 会验证全部模态组合、预验证顺序、执行顺序和后端失败语义。
-
-Motion Authoring 的 Blender 集成测试：
-
-```bash
-ROBOT_CONFIG=configs/labubu_10cm.json blender --background --python-exit-code 1 \
-  blender/labubu_10cm_scene.blend --python tests/integration/blender/test_motion_authoring.py
-```
 
 通用 URDF fixtures 的端到端构建与 Blender 运动验收：
 
@@ -345,14 +230,14 @@ python3 tools/generate_test_assets.py --eyes
 
 ```text
 audio/       音频命令校验和 Blender 播放后端
-behavior/    多模态命令编排、动作闭环节点、文件接收器和 Blender 运行时
+behavior/    多模态命令编排、统一文件接收器和 Blender 运行时
 blender/     通用 URDF 导入、场景启动、动画和渲染代码
 configs/     当前机器人及模型适配配置
 controller/  绝对关节控制和手动姿态会话
 expression/  眼屏 clip 校验、屏幕创建和播放后端
 poses/       按 robot.id 隔离的用户姿态
 robot/       URDF 解析、Description 生成和资产构建
-runtime/     Behavior 命令，以及闭环节点 command/status JSON
+runtime/     唯一 Behavior JSON 命令文件
 tests/       Python/Blender 测试，以及 fixtures 测试素材
 tools/       可重复生成测试素材的开发工具
 ui/          Blender Robot Control 面板
