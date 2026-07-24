@@ -16,6 +16,7 @@ from controller.joint_controller import (
     JointController,
     JointLimitError,
     UnknownJointError,
+    MimicJointControlError,
 )
 from tests.support.robot_context import RobotTestContext
 
@@ -104,10 +105,32 @@ class JointControllerTest(unittest.TestCase):
         self.controller.reset_all_joints()
         values = self.interface.calls[-1][0]
 
-        self.assertEqual(len(values), self.controller.description["joint_count"])
+        self.assertEqual(len(values), self.controller.description["active_joint_count"])
         self.assertEqual(values, {
             name: spec["default"] for name, spec in self.controller.joints.items()
         })
+
+    def test_mimic_joint_is_rejected_and_master_expands_it(self) -> None:
+        mimic_items = [
+            (name, spec) for name, spec in self.controller.all_joints.items()
+            if spec["control_mode"] == "mimic"
+        ]
+        if not mimic_items:
+            self.skipTest("Active robot has no mimic joint")
+        slave, spec = mimic_items[0]
+        with self.assertRaisesRegex(
+            MimicJointControlError,
+            "This joint is a mimic joint and cannot be controlled directly",
+        ):
+            self.controller.set_joint_value(slave, 0.0)
+        master = spec["mimic_source"]
+        target = self.context.safe_value(master)
+        self.controller.set_joint_value(master, target)
+        values = self.interface.calls[-1][0]
+        self.assertAlmostEqual(
+            values[slave],
+            spec["multiplier"] * target + spec["offset"],
+        )
 
 
 if __name__ == "__main__":

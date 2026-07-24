@@ -43,7 +43,7 @@ class ManualPoseControllerTest(unittest.TestCase):
         self.assertEqual(self.pose.name, "Untitled")
         self.assertFalse(self.pose.dirty)
         self.assertEqual(self.pose.get_joint_value(self.joint), self.joints.joints[self.joint]["default"])
-        self.assertEqual(len(self.pose.values), self.joints.description["joint_count"])
+        self.assertEqual(len(self.pose.values), self.joints.description["active_joint_count"])
 
     def test_edit_delegates_to_joint_controller_and_marks_dirty(self) -> None:
         self.pose.set_joint_value(self.joint, self.target)
@@ -122,7 +122,10 @@ class ManualPoseControllerTest(unittest.TestCase):
             self.assertFalse(self.pose.dirty)
             document = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(document["robot_id"], self.pose.robot_id)
-            self.assertEqual(len(document["joints"]), self.joints.description["joint_count"])
+            self.assertEqual(
+                len(document["joints"]),
+                self.joints.description["active_joint_count"],
+            )
 
     def test_other_robot_pose_is_rejected_before_movement(self) -> None:
         with TemporaryDirectory() as directory:

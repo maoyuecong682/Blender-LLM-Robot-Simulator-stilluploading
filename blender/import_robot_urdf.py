@@ -72,7 +72,8 @@ def validate_against_json(json_path: str, urdf_sha256: str) -> int:
 
     json_build = desc.get("_build", {})
     json_joints = desc.get("joints", {})
-    json_count = desc.get("joint_count", 0)
+    json_count = desc.get("active_joint_count", 0)
+    active_joint_names = set(desc.get("active_joint_list", ()))
 
     # --- _build.urdf_sha256 must match ---
     if json_build.get("urdf_sha256") != urdf_sha256:
@@ -116,11 +117,11 @@ def validate_against_json(json_path: str, urdf_sha256: str) -> int:
     # --- controllable scalar joint count ---
     scene_controllable = sum(
         1 for obj in bpy.data.objects
-        if obj.get("urdf_joint_type") in SCALAR_CONTROL_JOINT_TYPES
+        if obj.get("urdf_joint_name") in active_joint_names
     )
     if json_count != scene_controllable:
         errors.append(
-            f"Joint count mismatch: JSON={json_count}  scene(scalar)={scene_controllable}"
+            f"Active joint count mismatch: JSON={json_count}  scene={scene_controllable}"
         )
 
     if errors:
@@ -128,7 +129,7 @@ def validate_against_json(json_path: str, urdf_sha256: str) -> int:
         for e in errors:
             print(f"  - {e}")
     else:
-        print(f"Cross-validation passed: {json_count} joints, all objects verified")
+        print(f"Cross-validation passed: {json_count} active joints, all objects verified")
 
     return len(errors)
 
@@ -248,7 +249,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(output_path))
     print(
         f"Saved {output_path}  ({len(links)} links, "
-        f"{sum(1 for o in bpy.data.objects if o.get('urdf_joint_type') in SCALAR_CONTROL_JOINT_TYPES)} controllable joints)"
+        f"{sum(1 for joint in robot['joints'] if joint['type'] in SCALAR_CONTROL_JOINT_TYPES and joint['mimic'] is None)} active joints)"
     )
 
 

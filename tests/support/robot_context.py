@@ -32,7 +32,10 @@ class RobotTestContext:
 
     @property
     def joints(self) -> dict[str, dict]:
-        return self.description["joints"]
+        return {
+            name: self.description["joints"][name]
+            for name in self.description["active_joint_list"]
+        }
 
     @property
     def names(self) -> list[str]:

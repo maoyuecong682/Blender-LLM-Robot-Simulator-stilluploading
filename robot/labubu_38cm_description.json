@@ -4,9 +4,9 @@
     "urdf_path": "urdf/labubu_38cm/labubu_38cm.urdf",
     "urdf_sha256": "335caa578f6f0bdca5d83cb643a652623d4d091d1c6d4e3c2ae370550335926c",
     "generator_version": 1,
-    "generated_at": "2026-07-21T08:42:21.445005+00:00"
+    "generated_at": "2026-07-24T04:19:54.911196+00:00"
   },
-  "format_version": 2,
+  "format_version": 3,
   "robot": {
     "id": "labubu_38cm",
     "display_name": "Labubu 38cm",
@@ -22,12 +22,31 @@
     "effort": "newton_meter",
     "angular_velocity": "radian_per_second"
   },
-  "joint_count": 13,
+  "joint_count": 21,
+  "active_joint_count": 12,
+  "active_joint_list": [
+    "joint_head_pitch",
+    "joint_head_roll",
+    "joint_head_yaw",
+    "joint_eye_left",
+    "joint_ear_left",
+    "joint_ear_right",
+    "joint_waist_pitch",
+    "joint_waist_roll",
+    "joint_arm_left_shoulder_pitch",
+    "joint_arm_left_shoulder_roll",
+    "joint_arm_right_shoulder_pitch",
+    "joint_arm_right_shoulder_roll"
+  ],
   "joints": {
     "joint_head_pitch": {
+      "joint_name": "joint_head_pitch",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "head_pitch_link",
       "parent": "base_link",
+      "child": "head_pitch_link",
       "part": "head",
       "side": "center",
       "role": "head_pitch",
@@ -50,6 +69,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -0.6,
+        "upper": 0.4,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -0.6,
         "upper": 0.4,
@@ -58,9 +83,13 @@
       }
     },
     "joint_head_roll": {
+      "joint_name": "joint_head_roll",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "head_roll_link",
       "parent": "head_pitch_link",
+      "child": "head_roll_link",
       "part": "head",
       "side": "center",
       "role": "head_roll",
@@ -83,6 +112,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -0.5,
+        "upper": 0.5,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -0.5,
         "upper": 0.5,
@@ -91,9 +126,13 @@
       }
     },
     "joint_head_yaw": {
+      "joint_name": "joint_head_yaw",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "head_yaw_link",
       "parent": "head_roll_link",
+      "child": "head_yaw_link",
       "part": "head",
       "side": "center",
       "role": "head_yaw",
@@ -116,6 +155,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -1.2,
+        "upper": 1.2,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -1.2,
         "upper": 1.2,
@@ -124,9 +169,13 @@
       }
     },
     "joint_eye_left": {
+      "joint_name": "joint_eye_left",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "eye_left_link",
       "parent": "head_yaw_link",
+      "child": "eye_left_link",
       "part": "head",
       "side": "left",
       "role": "eye",
@@ -149,6 +198,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -0.16,
+        "upper": 0.16,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -0.16,
         "upper": 0.16,
@@ -156,10 +211,47 @@
         "velocity": 1.0
       }
     },
+    "joint_eye_lens_left": {
+      "joint_name": "joint_eye_lens_left",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "eye_lens_left_link",
+      "parent": "eye_left_link",
+      "child": "eye_lens_left_link",
+      "part": "head",
+      "side": "left",
+      "role": "eye_lens",
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
+    },
     "joint_eye_right": {
+      "joint_name": "joint_eye_right",
+      "joint_type": "revolute",
+      "control_mode": "mimic",
       "type": "revolute",
       "blender_object": "eye_right_link",
       "parent": "head_yaw_link",
+      "child": "eye_right_link",
       "part": "head",
       "side": "right",
       "role": "eye",
@@ -182,17 +274,63 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -0.16,
+        "upper": 0.16,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -0.16,
         "upper": 0.16,
         "effort": 1.0,
         "velocity": 1.0
-      }
+      },
+      "mimic_source": "joint_eye_left",
+      "multiplier": 1.0,
+      "offset": 0.0
+    },
+    "joint_eye_lens_right": {
+      "joint_name": "joint_eye_lens_right",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "eye_lens_right_link",
+      "parent": "eye_right_link",
+      "child": "eye_lens_right_link",
+      "part": "head",
+      "side": "right",
+      "role": "eye_lens",
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
     },
     "joint_ear_left": {
+      "joint_name": "joint_ear_left",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "ear_left_link",
       "parent": "head_yaw_link",
+      "child": "ear_left_link",
       "part": "head",
       "side": "left",
       "role": "ear",
@@ -215,6 +353,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -1.2,
+        "upper": 1.2,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -1.2,
         "upper": 1.2,
@@ -223,9 +367,13 @@
       }
     },
     "joint_ear_right": {
+      "joint_name": "joint_ear_right",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "ear_right_link",
       "parent": "head_yaw_link",
+      "child": "ear_right_link",
       "part": "head",
       "side": "right",
       "role": "ear",
@@ -248,6 +396,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -1.2,
+        "upper": 1.2,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -1.2,
         "upper": 1.2,
@@ -255,10 +409,80 @@
         "velocity": 1.0
       }
     },
+    "joint_face": {
+      "joint_name": "joint_face",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "link_face",
+      "parent": "head_yaw_link",
+      "child": "link_face",
+      "part": "head",
+      "side": "center",
+      "role": "face",
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
+    },
+    "joint_nose": {
+      "joint_name": "joint_nose",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "nose_link",
+      "parent": "head_yaw_link",
+      "child": "nose_link",
+      "part": "head",
+      "side": "center",
+      "role": "nose",
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "origin": {
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rpy": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
+    },
     "joint_waist_pitch": {
+      "joint_name": "joint_waist_pitch",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "waist_pitch_link",
       "parent": "base_link",
+      "child": "waist_pitch_link",
       "part": "waist",
       "side": "center",
       "role": "waist_pitch",
@@ -281,6 +505,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -0.4,
+        "upper": 0.4,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -0.4,
         "upper": 0.4,
@@ -289,9 +519,13 @@
       }
     },
     "joint_waist_roll": {
+      "joint_name": "joint_waist_roll",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "waist_roll_link",
       "parent": "waist_pitch_link",
+      "child": "waist_roll_link",
       "part": "waist",
       "side": "center",
       "role": "waist_roll",
@@ -314,6 +548,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -0.25,
+        "upper": 0.25,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -0.25,
         "upper": 0.25,
@@ -321,10 +561,113 @@
         "velocity": 1.0
       }
     },
+    "joint_leg_left": {
+      "joint_name": "joint_leg_left",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "leg_left_link",
+      "parent": "waist_roll_link",
+      "child": "leg_left_link",
+      "part": "leg",
+      "side": "left",
+      "role": "leg",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          0.025313,
+          -0.013434,
+          0.0
+        ],
+        "rpy": [
+          1.5708,
+          0.0,
+          1.2217
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
+    },
+    "joint_leg_right": {
+      "joint_name": "joint_leg_right",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "leg_right_link",
+      "parent": "waist_roll_link",
+      "child": "leg_right_link",
+      "part": "leg",
+      "side": "right",
+      "role": "leg",
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "origin": {
+        "xyz": [
+          -0.025313,
+          -0.013434,
+          0.0
+        ],
+        "rpy": [
+          1.5708,
+          0.0,
+          1.9199
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
+    },
+    "joint_arm_left_base": {
+      "joint_name": "joint_arm_left_base",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "arm_left_base_link",
+      "parent": "base_link",
+      "child": "arm_left_base_link",
+      "part": "arm",
+      "side": "left",
+      "role": "arm_base",
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "origin": {
+        "xyz": [
+          -0.001,
+          0.049473,
+          -0.017253
+        ],
+        "rpy": [
+          -3.1416,
+          -1.3963,
+          1.5708
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
+    },
     "joint_arm_left_shoulder_pitch": {
+      "joint_name": "joint_arm_left_shoulder_pitch",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "arm_left_shoulder_pitch_link",
       "parent": "arm_left_base_link",
+      "child": "arm_left_shoulder_pitch_link",
       "part": "arm",
       "side": "left",
       "role": "arm_shoulder_pitch",
@@ -347,6 +690,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -1.57079632679,
+        "upper": 1.57079632679,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -1.57079632679,
         "upper": 1.57079632679,
@@ -355,9 +704,13 @@
       }
     },
     "joint_arm_left_shoulder_roll": {
+      "joint_name": "joint_arm_left_shoulder_roll",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "arm_left_hand_link",
       "parent": "arm_left_shoulder_pitch_link",
+      "child": "arm_left_hand_link",
       "part": "arm",
       "side": "left",
       "role": "arm_shoulder_roll",
@@ -380,6 +733,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -1.0,
+        "upper": 0.6,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -1.0,
         "upper": 0.6,
@@ -387,10 +746,47 @@
         "velocity": 1.0
       }
     },
+    "joint_arm_right_base": {
+      "joint_name": "joint_arm_right_base",
+      "joint_type": "fixed",
+      "control_mode": "fixed",
+      "type": "fixed",
+      "blender_object": "arm_right_base_link",
+      "parent": "base_link",
+      "child": "arm_right_base_link",
+      "part": "arm",
+      "side": "right",
+      "role": "arm_base",
+      "axis": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "origin": {
+        "xyz": [
+          -0.001,
+          -0.049473,
+          -0.017253
+        ],
+        "rpy": [
+          0.0,
+          -1.3963,
+          -1.5708
+        ]
+      },
+      "default": 0.0,
+      "position_limited": true,
+      "limit": null,
+      "limits": null
+    },
     "joint_arm_right_shoulder_pitch": {
+      "joint_name": "joint_arm_right_shoulder_pitch",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "arm_right_shoulder_pitch_link",
       "parent": "arm_right_base_link",
+      "child": "arm_right_shoulder_pitch_link",
       "part": "arm",
       "side": "right",
       "role": "arm_shoulder_pitch",
@@ -413,6 +809,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -1.57079632679,
+        "upper": 1.57079632679,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -1.57079632679,
         "upper": 1.57079632679,
@@ -421,9 +823,13 @@
       }
     },
     "joint_arm_right_shoulder_roll": {
+      "joint_name": "joint_arm_right_shoulder_roll",
+      "joint_type": "revolute",
+      "control_mode": "active",
       "type": "revolute",
       "blender_object": "arm_right_hand_link",
       "parent": "arm_right_shoulder_pitch_link",
+      "child": "arm_right_hand_link",
       "part": "arm",
       "side": "right",
       "role": "arm_shoulder_roll",
@@ -446,6 +852,12 @@
       },
       "default": 0.0,
       "position_limited": true,
+      "limit": {
+        "lower": -1.0,
+        "upper": 0.6,
+        "effort": 1.0,
+        "velocity": 1.0
+      },
       "limits": {
         "lower": -1.0,
         "upper": 0.6,

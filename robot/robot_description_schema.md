@@ -2,6 +2,22 @@
 
 `robot/robot_description.json` 是控制器、UI、行为层和未来规划模块唯一读取的机器人身体接口。它由 URDF 生成，不应手工维护机械参数。
 
+## format_version 3：机械关节与控制自由度
+
+`joints` 保留 URDF 中的每一个 joint，因此机器人 joint 数量不等于可控自由度数量。
+每项包含 `joint_name`、`joint_type`、`control_mode`、`axis`、`limit`、
+`parent`、`child`；迁移期间继续保留原有 `type` / `limits` 别名。
+
+- `active`：可进入 UI、行为/LLM 输出、动作编译器与 controller。
+- `mimic`：禁止直接命令；controller 按
+  `multiplier * mimic_source + offset` 计算后发送给 Blender。
+- `fixed`：仅保留机械拓扑，不参与运动控制。
+
+mimic 项额外包含 `mimic_source`、`multiplier`、`offset`。顶层
+`active_joint_list` 是 UI、action generation、LLM capability、motion
+`joint_order` 和 controller 校验的唯一权威列表。`joint_count` 统计全部 URDF
+joints，`active_joint_count` 统计可控自由度。
+
 ```text
 configs/robot.json
         ↓

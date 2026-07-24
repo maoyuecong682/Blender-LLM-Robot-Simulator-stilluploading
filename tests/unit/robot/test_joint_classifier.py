@@ -39,7 +39,7 @@ class JointClassifierTests(unittest.TestCase):
         controllable = [joint for joint in robot["joints"] if is_controllable_joint(joint)]
 
         context = RobotTestContext.load()
-        self.assertEqual(len(controllable), context.description["joint_count"])
+        self.assertEqual(len(controllable), context.description["active_joint_count"])
         self.assertEqual({joint["name"] for joint in controllable}, set(context.joints))
         self.assertTrue(set(joint["name"] for joint in fixed).isdisjoint(context.joints))
         self.assertTrue(all(joint["child"] for joint in fixed))

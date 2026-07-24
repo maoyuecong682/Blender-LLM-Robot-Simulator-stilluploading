@@ -54,4 +54,19 @@ def is_controllable_joint(joint: Mapping[str, object]) -> bool:
     # Classify first so unknown types fail loudly instead of disappearing from
     # the generated control description by accident.
     classify_joint_type(joint_type)
-    return joint_type in SCALAR_CONTROL_JOINT_TYPES
+    return joint_type in SCALAR_CONTROL_JOINT_TYPES and joint.get("mimic") is None
+
+
+def control_mode(joint: Mapping[str, object]) -> str:
+    """Return the command-layer mode derived entirely from URDF metadata."""
+    joint_type = joint.get("type")
+    if not isinstance(joint_type, str):
+        raise ValueError("Joint is missing a string 'type' field")
+    classify_joint_type(joint_type)
+    if joint_type == "fixed":
+        return "fixed"
+    if joint.get("mimic") is not None:
+        return "mimic"
+    if joint_type in SCALAR_CONTROL_JOINT_TYPES:
+        return "active"
+    return "fixed"

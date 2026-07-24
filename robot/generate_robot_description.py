@@ -12,12 +12,12 @@ try:
     from robot.urdf_parser import parse_urdf
     from robot.build_metadata import build_metadata
     from robot.project_config import load_robot_config, project_path
-    from robot.joint_classifier import is_controllable_joint
+    from robot.joint_classifier import control_mode
 except ModuleNotFoundError:  # Direct execution: python3 robot/generate_robot_description.py
     from urdf_parser import parse_urdf
     from build_metadata import build_metadata
     from project_config import load_robot_config, project_path
-    from joint_classifier import is_controllable_joint
+    from joint_classifier import control_mode
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,9 +76,10 @@ def build_description(
         computed from *urdf_path* inside this function.
     """
     parsed = parse_urdf(urdf_path)
-    movable = [joint for joint in parsed["joints"] if is_controllable_joint(joint)]
     joints = {}
-    for joint in movable:
+    active_joint_list = []
+    for joint in parsed["joints"]:
+        mode = control_mode(joint)
         limits = dict(joint["limits"] or {})
         position_limited = joint["type"] != "continuous"
         if joint["type"] == "continuous":
@@ -86,28 +87,43 @@ def build_description(
             # range exists only for UI sliders and deterministic tests.
             limits.setdefault("lower", -math.pi)
             limits.setdefault("upper", math.pi)
-        if not {"lower", "upper"} <= limits.keys():
+        if mode in {"active", "mimic"} and not {"lower", "upper"} <= limits.keys():
             raise ValueError(
                 f"Movable joint has no finite position limits: {joint['name']}"
             )
-        joints[joint["name"]] = {
+        spec = {
+            "joint_name": joint["name"],
+            "joint_type": joint["type"],
+            "control_mode": mode,
             "type": joint["type"],
             "blender_object": joint["child"],
             "parent": joint["parent"],
+            "child": joint["child"],
             **semantics(joint["name"]),
             "axis": joint["axis"],
             "origin": joint["origin"],
             "default": 0.0,
             "position_limited": position_limited,
-            "limits": limits,
+            "limit": limits or None,
+            "limits": limits or None,
         }
+        mimic = joint["mimic"]
+        if mimic is not None:
+            spec.update({
+                "mimic_source": mimic["joint"],
+                "multiplier": mimic["multiplier"],
+                "offset": mimic["offset"],
+            })
+        joints[joint["name"]] = spec
+        if mode == "active":
+            active_joint_list.append(joint["name"])
 
     if build_meta is None:
         build_meta = build_metadata(parsed["name"], urdf_path, PROJECT_ROOT)
 
     return {
         "_build": build_meta,
-        "format_version": 2,
+        "format_version": 3,
         "robot": {
             "id": parsed["name"],
             "display_name": display_name if display_name is not None else parsed["name"],
@@ -124,6 +140,8 @@ def build_description(
             "angular_velocity": "radian_per_second",
         },
         "joint_count": len(joints),
+        "active_joint_count": len(active_joint_list),
+        "active_joint_list": active_joint_list,
         "joints": joints,
     }
 
@@ -145,28 +163,57 @@ def validate(description: dict) -> None:
         raise ValueError("joints must be a non-empty dict")
     if description["joint_count"] != len(joints):
         raise ValueError("joint_count does not match joints")
+    active_joint_list = description.get("active_joint_list")
+    if not isinstance(active_joint_list, list) or len(active_joint_list) != len(set(active_joint_list)):
+        raise ValueError("active_joint_list must be a unique list")
+    if description.get("active_joint_count") != len(active_joint_list):
+        raise ValueError("active_joint_count does not match active_joint_list")
 
     for name, joint in joints.items():
+        if joint.get("joint_name") != name:
+            raise ValueError(f"joint_name does not match key: {name}")
+        if joint.get("joint_type") != joint.get("type"):
+            raise ValueError(f"joint_type/type mismatch: {name}")
         if not isinstance(joint.get("parent"), str) or not joint["parent"]:
             raise ValueError(f"Missing or invalid parent: {name}")
+        if not isinstance(joint.get("child"), str) or not joint["child"]:
+            raise ValueError(f"Missing or invalid child: {name}")
         if not isinstance(joint.get("blender_object"), str) or not joint["blender_object"]:
             raise ValueError(f"Missing or invalid blender_object: {name}")
 
         limits = joint.get("limits")
-        if not isinstance(limits, dict):
-            raise ValueError(f"Missing limits: {name}")
-        lower = limits["lower"]
-        upper = limits["upper"]
-        if lower > upper:
-            raise ValueError(f"Invalid limits: {name}")
-        if lower > joint["default"] or joint["default"] > upper:
-            raise ValueError(f"Default value is outside limits: {name}")
+        mode = joint.get("control_mode")
+        if mode not in {"active", "mimic", "fixed"}:
+            raise ValueError(f"Invalid control_mode: {name}")
+        if (name in active_joint_list) != (mode == "active"):
+            raise ValueError(f"active_joint_list/control_mode mismatch: {name}")
+        if mode in {"active", "mimic"}:
+            if not isinstance(limits, dict):
+                raise ValueError(f"Missing limits: {name}")
+            lower = limits["lower"]
+            upper = limits["upper"]
+            if lower > upper:
+                raise ValueError(f"Invalid limits: {name}")
+            if lower > joint["default"] or joint["default"] > upper:
+                raise ValueError(f"Default value is outside limits: {name}")
+        elif limits is not None:
+            raise ValueError(f"Fixed joint must have null limits: {name}")
         if not isinstance(joint.get("position_limited"), bool):
             raise ValueError(f"Missing position_limited flag: {name}")
 
         axis = joint.get("axis")
-        if not isinstance(axis, list) or len(axis) != 3 or not any(axis):
+        if not isinstance(axis, list) or len(axis) != 3:
             raise ValueError(f"Invalid axis: {name}")
+        if mode in {"active", "mimic"} and not any(axis):
+            raise ValueError(f"Movable joint has zero axis: {name}")
+        if mode == "mimic":
+            source = joint.get("mimic_source")
+            if source not in joints:
+                raise ValueError(f"Mimic source does not exist: {name}")
+            for field in ("multiplier", "offset"):
+                value = joint.get(field)
+                if not isinstance(value, (int, float)) or not math.isfinite(value):
+                    raise ValueError(f"Invalid mimic {field}: {name}")
 
         origin = joint.get("origin")
         if not isinstance(origin, dict):
@@ -205,7 +252,10 @@ def main() -> None:
         print(f"Valid and current: {args.output} ({description['joint_count']} joints)")
         return
     args.output.write_text(rendered, encoding="utf-8")
-    print(f"Wrote {args.output}: {description['joint_count']} controllable joints")
+    print(
+        f"Wrote {args.output}: {description['joint_count']} joints, "
+        f"{description['active_joint_count']} active"
+    )
 
 
 if __name__ == "__main__":

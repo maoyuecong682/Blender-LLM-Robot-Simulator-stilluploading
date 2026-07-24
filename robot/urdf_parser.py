@@ -81,6 +81,57 @@ def _validate_tree(link_names: set[str], joints: list[dict]) -> list[str]:
     return roots
 
 
+def _mimic(element: ET.Element | None, joint_name: str) -> dict | None:
+    if element is None:
+        return None
+    source = element.get("joint")
+    if not isinstance(source, str) or not source:
+        raise ValueError(f"Joint {joint_name} mimic is missing source joint")
+    result = {"joint": source}
+    for key, default in (("multiplier", 1.0), ("offset", 0.0)):
+        raw = element.get(key)
+        try:
+            value = default if raw is None else float(raw)
+        except ValueError as error:
+            raise ValueError(
+                f"Joint {joint_name} has invalid mimic {key}: {raw!r}"
+            ) from error
+        if not math.isfinite(value):
+            raise ValueError(f"Joint {joint_name} mimic {key} must be finite")
+        result[key] = value
+    return result
+
+
+def _validate_mimics(joints: list[dict]) -> None:
+    by_name = {joint["name"]: joint for joint in joints}
+    for joint in joints:
+        mimic = joint["mimic"]
+        if mimic is None:
+            continue
+        source = mimic["joint"]
+        if source not in by_name:
+            raise ValueError(
+                f"Joint {joint['name']} mimics unknown joint: {source}"
+            )
+        if source == joint["name"]:
+            raise ValueError(f"Joint {joint['name']} cannot mimic itself")
+        if joint["type"] not in SCALAR_JOINT_TYPES:
+            raise ValueError(f"Non-scalar joint {joint['name']} cannot mimic another joint")
+        if by_name[source]["type"] not in SCALAR_JOINT_TYPES:
+            raise ValueError(
+                f"Joint {joint['name']} cannot mimic non-scalar joint {source}"
+            )
+
+    for name in by_name:
+        seen = set()
+        current = name
+        while by_name[current]["mimic"] is not None:
+            if current in seen:
+                raise ValueError(f"URDF mimic relationship contains a cycle at {current}")
+            seen.add(current)
+            current = by_name[current]["mimic"]["joint"]
+
+
 def parse_urdf(urdf_path: Path) -> dict:
     """Return validated links and joints needed by build and control tools."""
     urdf_path = Path(urdf_path).resolve()
@@ -151,7 +202,9 @@ def parse_urdf(urdf_path: Path) -> dict:
         joints.append({
             "name": name, "type": joint_type, "parent": parent, "child": child,
             "origin": origin(joint_xml.find("origin")), "axis": axis, "limits": limits,
+            "mimic": _mimic(joint_xml.find("mimic"), name),
         })
 
+    _validate_mimics(joints)
     roots = _validate_tree(link_names, joints)
     return {"name": robot_name, "root_links": roots, "links": links, "joints": joints}
